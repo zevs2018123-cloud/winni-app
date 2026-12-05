@@ -1,9 +1,11 @@
-import json, os, subprocess, sys, time
+import json, os, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 
-BASE = 'http://localhost:4173/'
-OUT = '/home/claude/winni/app/public/video/'
-TMP = '/tmp/rec/'
+# Запуск: из папки source, при работающем `npx vite preview --port 4173`
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.environ.get('WINNI_URL', 'http://localhost:4173/')
+OUT = os.path.join(ROOT, 'public', 'video') + os.sep
+TMP = os.path.join(tempfile.gettempdir(), 'winni-rec') + os.sep
 os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
 
 STATE = {
@@ -282,7 +284,7 @@ with sync_playwright() as p:
                 f.write(f'{k}\n{fmt(a)} --> {fmt(e)} line:78%\n{t}\n\n')
         meta[name] = {'dur': round(dur), 'chapters': r.chapters}
         print(name, round(dur, 1), 's', os.path.getsize(mp4) // 1024, 'KB')
-b_meta = '/home/claude/winni/app/src/lessons-meta.json'
+b_meta = os.path.join(ROOT, 'src', 'lessons-meta.json')
 old = json.load(open(b_meta)) if os.path.exists(b_meta) else {}
 old.update(meta)
 json.dump(old, open(b_meta, 'w'), ensure_ascii=False, indent=1)
