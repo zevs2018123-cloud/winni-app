@@ -1,267 +1,254 @@
 import { useEffect, useState } from 'react'
 import { Icon, BeforeAfter, useCountdown } from '../ui.jsx'
-import { PLANS, FAQ, BOT_URL, SUPPORT_URL, LESSONS } from '../data.js'
+import { PLANS, FAQ, BOT_URL, SUPPORT_URL, LESSONS, SERVICES, OFFER, PROMO } from '../data.js'
 import { fmt, go } from '../store.jsx'
 import { VideoModal } from './Learn.jsx'
 
-function MiniPhoto() {
+const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+// ---------- Примеры результата в карточках ----------
+function PhotoVis() {
   return (
-    <div style={{ position: 'relative', width: '100%', maxWidth: 300, aspectRatio: '4/3', borderRadius: 16, overflow: 'hidden', display: 'flex' }}>
-      <img src="./img/before.webp" alt="" style={{ width: '50%', objectFit: 'cover', objectPosition: 'left' }} />
-      <img src="./img/after.webp" alt="" style={{ width: '50%', objectFit: 'cover', objectPosition: 'right' }} />
-      <span style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 3, background: '#fff' }} />
-      <span className="badge" style={{ position: 'absolute', left: 8, top: 8, background: 'rgba(10,12,17,.85)', color: '#fff', borderColor: 'transparent' }}>ДО</span>
-      <span className="badge badge-gold" style={{ position: 'absolute', right: 8, top: 8 }}>ПОСЛЕ</span>
-    </div>
-  )
-}
-function MiniPrice() {
-  return (
-    <div className="card" style={{ width: '100%', maxWidth: 300, padding: '.9rem', display: 'flex', flexDirection: 'column', gap: '.6rem' }}>
-      <b style={{ fontFamily: 'var(--font-h)' }}>Цена выше рынка на 6%</b>
-      <div className="gauge" style={{ height: '3rem' }}>
-        <span className="track" style={{ top: '1.6rem' }} />
-        <span className="zone" style={{ left: '43%', width: '18%', top: '1.6rem' }} />
-        <span className="mark" style={{ left: '86%' }}><b style={{ background: 'var(--orange)' }}>Ваша</b><i style={{ background: 'var(--orange)', height: '1.9rem' }} /></span>
+    <div className="v-photo">
+      <img src="./img/after.webp" alt="Фото квартиры после WINNI" />
+      <span className="v-tag r">ПОСЛЕ WINNI</span>
+      <div className="v-checks" aria-hidden="true">
+        {['Убрал вещи и беспорядок', 'Выровнял свет и цвет', 'Стёр водяные знаки'].map((t) => <span key={t}><Icon name="check" size={16} stroke={3} />{t}</span>)}
       </div>
-      <span className="pill" style={{ background: 'var(--green-bg)', color: 'var(--green-ink)' }}>Советуем: 13,9–14,3 млн</span>
-    </div>
-  )
-}
-function MiniPres() {
-  return (
-    <div style={{ position: 'relative', width: '100%', maxWidth: 300, aspectRatio: '297/210', borderRadius: 12, overflow: 'hidden', boxShadow: 'var(--shadow)', background: '#fff' }}>
-      <img src="./img/after.webp" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-      <div style={{ position: 'absolute', left: 8, right: 8, bottom: 8, background: 'rgba(10,12,17,.85)', backdropFilter: 'blur(6px)', color: '#fff', borderRadius: 10, padding: '.5rem .7rem', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '.5rem', fontSize: '.85rem' }}>
-        <b style={{ fontFamily: 'var(--font-h)' }}>Двушка, 54 м²</b>
-        <span style={{ fontWeight: 800, color: 'var(--gold-ink)' }}>14,3 млн ₽</span>
-      </div>
-    </div>
-  )
-}
-function MiniPost() {
-  return (
-    <div className="card" style={{ width: '100%', maxWidth: 300, padding: '.9rem', fontSize: '.9rem', display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
-      <b>Как подготовить квартиру к показу за один вечер</b>
-      <span className="soft">За годы работы я помогла десяткам семей. Решают простые вещи: честная цена, хорошие фото…</span>
-      <span className="pill" style={{ alignSelf: 'flex-start', fontSize: '.85rem' }}><Icon name="copy" size={16} />Скопировать</span>
     </div>
   )
 }
 
-const FEATURES = [
-  { vis: <MiniPhoto />, title: 'Улучшить фото квартиры', text: 'Уберёт разбросанные вещи, выровняет свет, сотрёт водяные знаки. Обычные фото с телефона станут как у фотографа.', time: '1–2 минуты', to: '/photo' },
-  { vis: <MiniPrice />, title: 'Узнать рыночную цену', text: 'Сравнит квартиру с похожими рядом и скажет словами: цена в рынке или нет. Отчёт для собственника в PDF.', time: 'до 10 минут', to: '/price' },
-  { vis: <MiniPres />, title: 'Сделать презентацию', text: 'Вставьте ссылку на ЦИАН или Авито, и получите красивый PDF с фото, ценой и вашими контактами.', time: 'до 10 минут', to: '/pres' },
-  { vis: <MiniPost />, title: 'Написать пост', text: 'Назовите тему голосом или текстом. WINNI напишет пост для соцсетей простым живым языком.', time: '1 минута', to: '/post' }
+function ReportVis() {
+  const plaques = [
+    ['Самая низкая цена', '13,2 млн ₽'],
+    ['Самая высокая цена', '15,1 млн ₽'],
+    ['Дешевле всего за м²', '241 тыс ₽'],
+    ['Больше всего просмотров', '1 240']
+  ]
+  return (
+    <div className="v-sheet v-report" aria-hidden="true">
+      <div className="v-row"><span className="v-cap">Анализ конкурентов</span><span className="v-cap">12 объявлений рядом</span></div>
+      <b className="v-title">2-комн. квартира, 54 м², Профсоюзная ул.</b>
+      <div className="v-plaques">
+        {plaques.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}
+      </div>
+      <div className="v-comp">
+        <img src="./img/after.webp" alt="" />
+        <div><b>14,3 млн ₽ · 56 м²</b><span>Цена снижена на 300 тыс ₽ · 420 просмотров</span></div>
+      </div>
+    </div>
+  )
+}
+
+function PresVis() {
+  return (
+    <div className="v-sheet v-pres" aria-hidden="true">
+      <img src="./img/after.webp" alt="" />
+      <div className="v-pres-txt">
+        <span className="v-cap">Продажа</span>
+        <b className="v-title">2-комнатная квартира, 54 м²</b>
+        <span className="v-mut">Москва, Профсоюзная ул.</span>
+        <b className="v-price">14 300 000 ₽</b>
+        <span className="v-mut">7 этаж из 12 · кухня 11 м²</span>
+        <div className="v-agent"><span>ИС</span><div><b>Ирина Смирнова</b><em>+7 900 123-45-67</em></div></div>
+      </div>
+    </div>
+  )
+}
+
+function PostVis() {
+  return (
+    <div className="v-post" aria-hidden="true">
+      <div className="v-post-head"><span>И</span><div><b>Ирина · Недвижимость</b><em>пост готов</em></div></div>
+      <b className="v-post-title">Как подготовить квартиру к показу за один вечер</b>
+      <p>Покупатель решает в первые минуты. Уберите лишнее с кухни, откройте шторы, включите весь свет. Это бесплатно и заметно поднимает интерес к квартире.</p>
+      <span className="v-chip"><Icon name="copy" size={15} />Скопировать</span>
+    </div>
+  )
+}
+
+const MAIN = [
+  { vis: <PhotoVis />, title: 'Улучшить фото квартиры', time: '1–2 минуты', to: '/photo', text: 'Загрузите обычные фото с телефона. WINNI сделает их как у фотографа, готовыми для ЦИАН, Авито и презентации.' },
+  { vis: <ReportVis />, title: 'Анализ цены по адресу', time: 'до 10 минут', to: '/price', text: 'Найдёт похожие объявления рядом и покажет самую высокую и низкую цену, цену за м² и просмотры. Отчёт в PDF, Excel и Word.' },
+  { vis: <PresVis />, title: 'Презентация по ссылке', time: 'до 10 минут', to: '/pres', text: 'Вставьте ссылку на объявление с ЦИАН или Авито. Получите PDF для покупателя с фото, ценой и вашими контактами.' },
+  { vis: <PostVis />, title: 'Пост для соцсетей', time: '1 минута', to: '/post', text: 'Скажите тему голосом или напишите текстом. WINNI напишет пост простым живым языком.' }
 ]
 
-const MORE = ['Картинки для сторис', 'Видео из фото квартиры', 'Рекламная картинка', 'Мои деловые фото', 'Описание дома и района', 'Советчик по продажам', 'Поддержка в трудный день']
+const MORE = SERVICES.filter((s) => ['stories', 'video', 'ad', 'house', 'coach', 'mentor'].includes(s.id))
+
+function Card({ f, onOpen, wide }) {
+  return (
+    <a className={'l-feat' + (wide ? ' l-wide' : '')} href={'#' + f.to} onClick={(e) => { e.preventDefault(); onOpen(f.to) }}>
+      <div className="l-feat-vis">{f.vis}</div>
+      <div className="l-feat-txt">
+        <div className="l-feat-head"><h3>{f.title}</h3>{f.time && <span className="l-time"><Icon name="clock" size={17} />{f.time}</span>}</div>
+        <p>{f.text}</p>
+        <span className="l-go">Попробовать<Icon name="right" size={20} stroke={2.6} /></span>
+      </div>
+    </a>
+  )
+}
+
+const PORTRAITS = { vis: <img className="v-cover" src="./img/photosession.webp" alt="Личная AI-фотосессия: ваши фото и готовые деловые портреты" />, title: 'Деловые портреты по вашим селфи', to: '/portraits', text: 'Пришлите несколько своих фото с телефона. WINNI сделает портреты для аватарки, сайта и рекламы. Без студии и фотографа.' }
 
 export default function Landing({ onLogin, query, loggedIn }) {
   const [year, setYear] = useState(true)
   const [video, setVideo] = useState(false)
   const cd = useCountdown()
+  const days = Math.floor(cd.ms / 864e5)
+  const hours = Math.floor((cd.ms % 864e5) / 36e5)
+
   const start = () => (loggedIn ? go('/home') : onLogin(null))
-  useEffect(() => { if (query?.faq) setTimeout(() => document.getElementById('faq')?.scrollIntoView(), 50) }, [])
+  const open = (to) => (loggedIn ? go(to) : onLogin('Войдите, чтобы попробовать. Это займёт полминуты.'))
+  const intro = LESSONS[0]
+
+  useEffect(() => { if (query?.faq) setTimeout(() => scrollTo('faq'), 50) }, [])
 
   return (
-    <div>
+    <div className="l-page">
       {cd.ms > 0 && (
-        <div style={{ background: 'linear-gradient(90deg, rgba(212,173,99,.22), rgba(212,173,99,.08))', borderBottom: '1px solid rgba(226,191,120,.25)' }}>
-          <div className="lp-top-in" style={{ minHeight: 'auto', padding: '.55rem 1.1rem', justifyContent: 'center', gap: '.4rem 1rem', flexWrap: 'wrap', fontSize: '.95rem' }}>
-            <span><b className="gold-text">Декабрь:</b> год по цене 8 месяцев и пакет токенов в подарок</span>
-            <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>осталось {cd.text}</span>
-          </div>
-        </div>
+        <button className="l-promo" onClick={() => { setYear(true); scrollTo('price') }}>
+          <span><b>{PROMO.until}</b> {PROMO.title}</span>
+          <span className="l-promo-time">осталось {days} дн {String(hours).padStart(2, '0')} ч<Icon name="right" size={18} stroke={2.6} /></span>
+        </button>
       )}
+
       <header className="lp-top">
         <div className="lp-top-in">
           <a className="brand" href="#/"><img src="./img/logo.png" alt="" /><span>WINNI</span></a>
           <nav className="lp-links" aria-label="Разделы">
-            <a href="#/about" onClick={(e) => { e.preventDefault(); document.getElementById('can').scrollIntoView() }}>Что умеет</a>
-            <a href="#/about" onClick={(e) => { e.preventDefault(); document.getElementById('how').scrollIntoView() }}>Как работает</a>
-            <a href="#/about" onClick={(e) => { e.preventDefault(); document.getElementById('price').scrollIntoView() }}>Цены</a>
-            <a href="#/about" onClick={(e) => { e.preventDefault(); document.getElementById('faq').scrollIntoView() }}>Вопросы</a>
+            <button onClick={() => scrollTo('can')}>Что умеет</button>
+            <button onClick={() => scrollTo('price')}>Цены</button>
+            <button onClick={() => scrollTo('faq')}>Вопросы</button>
           </nav>
-          <div className="row">
+          <div className="row l-top-btns">
             {loggedIn
-              ? <a className="btn btn-gold" href="#/home" style={{ minHeight: '2.9rem' }}>В мой кабинет</a>
+              ? <a className="btn btn-gold l-top-cta" href="#/home">В кабинет</a>
               : <>
-                <button className="topbtn" onClick={() => onLogin(null)}>Войти</button>
-                <button className="btn btn-gold hide-xs" style={{ minHeight: '2.9rem', padding: '.4rem 1rem' }} onClick={start}>Попробовать</button>
+                <button className="l-login" onClick={() => onLogin(null)}>Войти</button>
+                <button className="btn btn-gold l-top-cta" onClick={start}><span className="hide-xs">Попробовать бесплатно</span><span className="show-xs">Попробовать</span></button>
               </>}
           </div>
         </div>
       </header>
 
-      <section className="lp-sec lp-hero glow">
-        <div className="stack-l">
-          <span className="pill" style={{ alignSelf: 'flex-start', background: 'var(--cream)' }}><Icon name="home2" size={18} />Помощник для риелторов</span>
-          <h1 className="lp-h1">Фото, оценка цены и презентации <span className="gold-text">за пару минут</span></h1>
-          <p className="lp-lead">WINNI делает за риелтора рутину. Загрузите фото или введите адрес, остальное он сделает сам. Понятно с первого раза, даже если вы не дружите с техникой.</p>
-          <div className="stack-s" style={{ maxWidth: 460 }}>
+      <section className="l-wrap l-hero">
+        <div className="l-hero-txt">
+          <h1 className="lp-h1">Фото, анализ цены и презентации <span className="gold-text">за пару минут</span></h1>
+          <p className="lp-lead">WINNI сделан для риелторов. Загрузите фото или введите адрес, остальное он сделает сам.</p>
+          <div className="l-hero-cta">
             <button className="btn btn-gold btn-xl" onClick={start}>Попробовать бесплатно</button>
-            <button className="btn btn-line" onClick={() => setVideo(true)}><Icon name="lesson" />Посмотреть, как это работает</button>
+            <button className="l-watch" onClick={() => setVideo(true)}>
+              <span className="l-play"><Icon name="play" size={20} /></span>
+              <span><b>Как это выглядит</b><em>видео{intro.dur ? ', ' + intro.dur : ''}</em></span>
+            </button>
           </div>
-          <div className="row wrap" style={{ gap: '.6rem 1.3rem' }}>
-            {['3 фото и 3 оценки бесплатно', 'Без карты', 'Работает на телефоне'].map((t) => (
-              <span key={t} className="row" style={{ gap: '.4rem', fontWeight: 600 }}><Icon name="check" size={22} stroke={3} style={{ color: 'var(--green)' }} />{t}</span>
-            ))}
-          </div>
-          <div className="row wrap" style={{ gap: '1rem 2rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
-            <div className="stat"><b className="gold-text">14 функций</b><span>в одном месте</span></div>
-            <div className="stat"><b className="gold-text">Сайт и Telegram</b><span>один баланс</span></div>
-            <div className="stat"><b className="gold-text">Цена до запуска</b><span>без сюрпризов</span></div>
-          </div>
+          <p className="l-offer"><Icon name="check" size={22} stroke={3} />{OFFER.main}. {OFFER.note}.</p>
         </div>
-        <div className="stack-s">
-          <BeforeAfter before="./img/before.webp" after="./img/after.webp" />
-          <p className="center muted">Это обычное фото, которое обработал WINNI</p>
+        <div className="l-hero-vis">
+          <BeforeAfter before="./img/before.webp" after="./img/after.webp" hint={false} />
+          <p className="l-caption"><Icon name="arrows" size={20} />Потяните белую линию, чтобы сравнить</p>
         </div>
       </section>
 
-      <section className="lp-sec" id="can" style={{ paddingTop: '1rem' }}>
-        <div className="stack-s" style={{ marginBottom: '1.6rem' }}>
-          <h2 style={{ fontSize: '2rem' }}>Что умеет WINNI</h2>
-          <p className="lp-lead">Четыре главных дела риелтора. Каждое по шагам, с ценой до запуска.</p>
+      <section className="l-wrap l-sec" id="can">
+        <h2 className="l-h2">Что умеет WINNI</h2>
+        <div className="l-grid2">
+          {MAIN.map((f) => <Card f={f} key={f.to} onOpen={open} />)}
         </div>
-        <div className="lp-grid two four-2">
-          {FEATURES.map((f) => (
-            <div className="feature" key={f.title}>
-              <div className="vis">{f.vis}</div>
-              <div className="txt">
-                <div className="row-between wrap"><h3>{f.title}</h3><span className="pill"><Icon name="clock" size={18} />{f.time}</span></div>
-                <p className="soft big">{f.text}</p>
-                <button className="btn btn-line" style={{ marginTop: 'auto', alignSelf: 'flex-start' }} onClick={() => (loggedIn ? go(f.to) : onLogin(null))}>Попробовать</button>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="card" style={{ marginTop: '1rem' }}>
-          <b className="big">И ещё функции:</b>
-          <div className="row wrap" style={{ marginTop: '.7rem', gap: '.5rem' }}>{MORE.map((m) => <span className="pill" key={m}>{m}</span>)}</div>
-        </div>
-      </section>
-
-      <section style={{ background: '#0D1016', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
-        <div className="lp-sec" id="how">
-          <h2 style={{ fontSize: '2rem', marginBottom: '1.6rem' }}>Как это работает</h2>
-          <div className="lp-grid three">
-            {[
-              ['Войдите', 'Через Telegram или почту. Пароль придумывать не нужно.'],
-              ['Выберите дело', 'Загрузите фото, вставьте ссылку или введите адрес. Подсказки на каждом шаге.'],
-              ['Заберите готовое', 'Скачайте или отправьте клиенту в WhatsApp и Telegram. Всё сохраняется.']
-            ].map(([t, d], k) => (
-              <div key={t} className="row" style={{ alignItems: 'flex-start', gap: '1rem' }}>
-                <span className="step-num">{k + 1}</span>
-                <div className="stack-s"><h3>{t}</h3><p className="soft big">{d}</p></div>
-              </div>
+        <Card f={PORTRAITS} onOpen={open} wide />
+        <div className="l-more">
+          <h3>Ещё в WINNI</h3>
+          <div className="l-more-list">
+            {MORE.map((s) => (
+              <a key={s.id} href={'#' + s.route} onClick={(e) => { e.preventDefault(); open(s.route) }}>
+                <span className="l-ico"><Icon name={s.icon} size={24} /></span>
+                <span className="grow"><b>{s.title}</b><em>{s.sub}</em>{s.group === 'help' && <i className="l-free">Бесплатно</i>}</span>
+                <Icon name="right" size={20} className="l-chev" />
+              </a>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="lp-sec">
-        <div className="lp-hero" style={{ padding: 0 }}>
-          <button onClick={() => setVideo(true)} aria-label="Смотреть видео: что умеет WINNI" style={{ position: 'relative', padding: 0, border: 0, borderRadius: 24, overflow: 'hidden', background: 'var(--dark)' }}>
-            <img src="./img/poster.webp" alt="" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', opacity: .9 }} />
-            <span className="row" style={{ position: 'absolute', left: '1rem', bottom: '1rem', gap: '.7rem', background: 'rgba(23,22,26,.85)', color: '#fff', padding: '.5rem 1.1rem .5rem .5rem', borderRadius: 40, fontWeight: 700, fontSize: '1.05rem' }}>
-              <span style={{ width: '3.4rem', height: '3.4rem', borderRadius: '50%', background: 'var(--gold-grad)', color: 'var(--on-gold)', display: 'grid', placeItems: 'center' }}><Icon name="play" size={26} /></span>Смотреть, 1 минута
-            </span>
-          </button>
-          <div className="stack">
-            <h2 style={{ fontSize: '2rem' }}>Посмотрите, как это выглядит</h2>
-            <p className="lp-lead">Минута на экране телефона: где что находится и как получить первое готовое фото. С субтитрами, можно смотреть без звука.</p>
-            <button className="btn btn-gold btn-xl" style={{ alignSelf: 'flex-start' }} onClick={() => setVideo(true)}><Icon name="play" />Смотреть, 1 минута</button>
-            <p className="muted">После входа доступны уроки по каждой функции.</p>
+      <section className="l-wrap l-sec">
+        <div className="l-founder">
+          <div className="l-founder-img"><img src="./img/founder.webp" alt="Николай Винидиктов, основатель WINNI" /></div>
+          <div className="l-founder-txt">
+            <div className="l-founder-name">
+              <img src="./img/founder.webp" alt="" />
+              <div><b>Николай Винидиктов</b><span>основатель WINNI</span></div>
+            </div>
+            <h2 className="l-h2">Сделано риелтором для риелторов</h2>
+            <ul className="l-facts">
+              <li>В недвижимости с 2003 года</li>
+              <li>Президент AREA</li>
+              <li>Лучший агент бизнес-элитного рынка 2020 по версии Всероссийского жилищного конгресса</li>
+            </ul>
+            <p className="lp-lead">WINNI вырос из его ежедневной работы: фото, цена, презентации и посты для клиентов. То, на что раньше уходили часы, теперь занимает минуты.</p>
           </div>
         </div>
       </section>
 
-      <section style={{ background: 'radial-gradient(80% 120% at 0% 0%, rgba(212,173,99,.10), transparent 60%), #0D1016', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', color: '#fff' }}>
-        <div className="lp-sec">
-          <div className="lp-hero" style={{ padding: 0, alignItems: 'start' }}>
-            <div className="stack">
-              <div className="row" style={{ gap: '1rem' }}>
-                <img src="./img/founder.webp" alt="Николай Винидиктов, основатель WINNI" style={{ width: '5.5rem', height: '5.5rem', borderRadius: '50%', objectFit: 'cover', objectPosition: 'top', border: '3px solid var(--gold)' }} />
-                <div><b className="big">Николай Винидиктов</b><br /><span className="muted">основатель WINNI</span></div>
-              </div>
-              <h2 style={{ fontSize: '2rem' }}>Сделано риелтором для риелторов</h2>
-              <p style={{ fontSize: '1.15rem', color: 'var(--soft)' }}>Основатель WINNI Николай Винидиктов работает в недвижимости с 2003 года. Президент AREA, лучший агент бизнес-элитного рынка 2020 по версии Всероссийского жилищного конгресса.</p>
-              <p style={{ fontSize: '1.15rem', color: 'var(--soft)' }}>WINNI появился из его ежедневной работы: те же задачи, только быстрее и без лишней рутины.</p>
-            </div>
-            <div className="lp-grid two">
-              {[
-                ['bolt', 'Экономит часы', 'Оценка цены, которая раньше занимала полдня, готова за 10 минут.'],
-                ['shield', 'Честная цена', 'Цену видно до запуска. Если не получилось, токены вернутся.'],
-                ['phone', 'Там, где вам удобно', 'На сайте с телефона или компьютера и в Telegram.'],
-                ['team', 'Для агентств', 'Командная подписка: один баланс на всех сотрудников.']
-              ].map(([ic, t, d]) => (
-                <div key={t} className="card" style={{ display: 'flex', flexDirection: 'column', gap: '.5rem' }}>
-                  <Icon name={ic} size={30} style={{ color: 'var(--gold-ink)' }} />
-                  <b className="big">{t}</b>
-                  <span className="muted">{d}</span>
-                </div>
-              ))}
-            </div>
+      <section className="l-wrap l-sec" id="price">
+        <div className="l-sec-head">
+          <div className="l-sec-title">
+            <h2 className="l-h2">Цены</h2>
+            <p className="lp-lead">Сначала бесплатно: {OFFER.main.replace(' бесплатно', '')}. Тариф понадобится, когда войдёте во вкус.</p>
           </div>
-        </div>
-      </section>
-
-      <section className="lp-sec" id="price">
-        <div className="row-between wrap" style={{ marginBottom: '1.4rem', gap: '1rem' }}>
-          <div className="stack-s">
-            <h2 style={{ fontSize: '2rem' }}>Цены</h2>
-            <p className="lp-lead">Начните бесплатно. Тариф нужен, когда войдёте во вкус.</p>
-          </div>
-          <div className="seg" role="group" aria-label="Период оплаты" style={{ minWidth: 300 }}>
+          <div className="seg l-seg" role="group" aria-label="Период оплаты">
             <button className={!year ? 'on' : ''} onClick={() => setYear(false)}>На месяц</button>
-            <button className={year ? 'on' : ''} onClick={() => setYear(true)}>На год, −33%</button>
+            <button className={year ? 'on' : ''} onClick={() => setYear(true)}>На год −33%</button>
           </div>
         </div>
-        <div className="lp-grid three">
+        <div className="l-plans">
           {PLANS.map((p) => (
-            <div key={p.id} className="card stack" style={p.best ? { border: '3px solid var(--gold-ring)' } : null}>
-              <div className="row-between"><h3 style={{ fontSize: '1.5rem' }}>{p.name}</h3>{p.best && <span className="badge">Советуем</span>}</div>
+            <div key={p.id} className={'l-plan' + (p.best ? ' best' : '')}>
+              <div className="row-between"><h3>{p.name}</h3>{p.best && <span className="badge badge-gold">Советуем</span>}</div>
               <span className="muted">{p.who}</span>
-              <div>
-                <span style={{ fontFamily: 'var(--font-h)', fontWeight: 800, fontSize: '2.1rem' }}>{fmt(year ? Math.round(p.year / 12) : p.month)} ₽</span>
-                <span className="muted"> в месяц</span>
-                {year && <p className="muted">{fmt(p.year)} ₽ за год, вместо {fmt(p.yearFull)} ₽</p>}
+              <div className="l-price">
+                <b>{fmt(year ? Math.round(p.year / 12) : p.month)} ₽</b><span> в месяц</span>
+                <em>{year ? `${fmt(p.year)} ₽ за год вместо ${fmt(p.yearFull)} ₽` : 'оплата раз в месяц'}</em>
               </div>
-              <p className="big">Хватит примерно на <b>{Math.floor(p.tokens / 8)} фото</b> или <b>{Math.floor(p.tokens / 16)} оценок цены</b> в месяц</p>
-              <button className={'btn ' + (p.best ? 'btn-gold' : 'btn-soft')} style={{ marginTop: 'auto' }} onClick={start}>Начать бесплатно</button>
+              <p className="l-plan-fit">Хватит примерно на <b>{Math.floor(p.tokens / 8)} фото</b> или <b>{Math.floor(p.tokens / 16)} анализов цены</b> в месяц</p>
+              <button className={'btn btn-block ' + (p.best ? 'btn-gold' : 'btn-line')} onClick={start}>Выбрать «{p.name}»</button>
             </div>
           ))}
         </div>
-        <div className="card row wrap" style={{ marginTop: '1rem', justifyContent: 'space-between' }}>
-          <div className="stack-s"><b className="big">Для агентства недвижимости</b><span className="soft">Общий баланс на команду, админка, отчёты по сотрудникам. Условия обсуждаем лично.</span></div>
+        <div className="l-agency">
+          <div><b>Для агентства недвижимости</b><span>Общий баланс на команду, админка, отчёты по сотрудникам. Условия обсудим лично.</span></div>
           <a className="btn btn-line" href={SUPPORT_URL} target="_blank" rel="noreferrer">Обсудить условия</a>
         </div>
       </section>
 
-      <section style={{ background: '#0D1016', borderTop: '1px solid var(--line)' }}>
-        <div className="lp-sec faq" id="faq" style={{ maxWidth: 860 }}>
-          <h2 style={{ fontSize: '2rem', marginBottom: '1.4rem' }}>Частые вопросы</h2>
-          <div className="stack-s">
+      <section className="l-wrap l-sec" id="faq">
+        <div className="l-faq">
+          <div className="l-faq-side">
+            <h2 className="l-h2">Частые вопросы</h2>
+            <p className="lp-lead">Не нашли ответ? Напишите нам, отвечает живой человек.</p>
+            <a className="btn btn-line" href={SUPPORT_URL} target="_blank" rel="noreferrer"><Icon name="send" size={20} />Написать в поддержку</a>
+          </div>
+          <div className="faq stack-s">
             {FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
           </div>
         </div>
       </section>
 
-      <section style={{ background: 'radial-gradient(60% 100% at 50% 0%, rgba(212,173,99,.16), transparent 70%)', borderTop: '1px solid var(--line)' }}>
-        <div className="lp-sec center stack" style={{ alignItems: 'center' }}>
-          <h2 style={{ fontSize: '2rem' }}>Попробуйте на своём фото</h2>
-          <p className="lp-lead">Первые 3 фото и 3 оценки цены бесплатно. Карта не нужна.</p>
-          <button className="btn btn-gold btn-xl" onClick={start} style={{ minWidth: 300 }}>Попробовать бесплатно</button>
+      <section className="l-wrap l-sec l-sec-last">
+        <div className="l-final">
+          <div>
+            <h2 className="l-h2">Попробуйте на своём фото</h2>
+            <p className="lp-lead">{OFFER.main}. {OFFER.note}.</p>
+          </div>
+          <button className="btn btn-gold btn-xl" onClick={start}>Попробовать бесплатно</button>
         </div>
       </section>
 
       <footer className="footer">
-        <div className="lp-sec row-between wrap" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
+        <div className="l-wrap l-foot">
           <a className="brand" href="#/"><img src="./img/logo.png" alt="" /><span>WINNI</span></a>
-          <div className="row wrap" style={{ gap: '1.4rem' }}>
+          <div className="row wrap" style={{ gap: '.6rem 1.4rem' }}>
             <a href={BOT_URL} target="_blank" rel="noreferrer">Бот в Telegram</a>
             <a href={SUPPORT_URL} target="_blank" rel="noreferrer">Поддержка</a>
             <span>© WINNI, {new Date().getFullYear()}</span>
@@ -269,7 +256,7 @@ export default function Landing({ onLogin, query, loggedIn }) {
         </div>
       </footer>
 
-      {video && <VideoModal lesson={LESSONS[0]} onClose={() => setVideo(false)} />}
+      {video && <VideoModal lesson={intro} onClose={() => setVideo(false)} />}
     </div>
   )
 }
