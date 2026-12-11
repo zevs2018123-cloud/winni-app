@@ -1,21 +1,34 @@
 import { useRef, useState } from 'react'
-import { Icon, BeforeAfter } from '../../ui.jsx'
+import { Icon } from '../../ui.jsx'
 import { BOT_URL, SUPPORT_URL, OFFER, START_OFFER, PROMO_PARTS } from '../../data.js'
-import { nb, scrollTo, ReportVis, PresVis, TOOLS, HeroVideo, useLanding, Plans, Faq, Founder } from './common.jsx'
+import { nb, scrollTo, ReportVis, PresVis, PostVis, TOOLS, HeroVideo, useLanding, Plans, Faq, Founder, usePhotoMode, ModeChips, PhotoSlider, PhoneVideo, useLessonModal, MobileMenu } from './common.jsx'
 
 // Вариант A «Студия»: по мотивам higgsfield.ai. Чёрный фон, медиа-карусель, плитки инструментов, рамка с подсветкой.
 
-const SLIDES = [
-  { cap: 'Улучшение фото объекта', to: '/photo', vis: <BeforeAfter before="./img/before.webp" after="./img/after.webp" hint={false} ratio="16 / 11" /> },
-  { cap: 'Конкурентный анализ', to: '/price', vis: <div className="a-sheet"><ReportVis /></div> },
-  { cap: 'Презентация объекта', to: '/pres', vis: <div className="a-sheet"><PresVis /></div> },
-  { cap: 'Личная AI-фотосессия', to: '/portraits', vis: <img className="v-cover" src="./img/photosession-card.webp" alt="Личная AI-фотосессия" /> }
-]
+const NAV = [['Возможности', 'can'], ['Видео', 'video'], ['Подписки', 'price'], ['Вопросы', 'faq']]
+
+function Combo({ doc, to, title, onLesson }) {
+  return (
+    <div className="a-combo">
+      <div className="a-sheet">{doc}</div>
+      <PhoneVideo to={to} title={title} onOpen={onLesson} className="a-phone" />
+    </div>
+  )
+}
 
 export default function LandingA({ onLogin, loggedIn }) {
   const { start, open } = useLanding(onLogin, loggedIn)
   const [year, setYear] = useState(true)
   const rail = useRef(null)
+  const { mode, setMode } = usePhotoMode()
+  const [openLesson, lessonModal] = useLessonModal()
+  const slides = [
+    { cap: 'Улучшение фото объекта', to: '/photo', vis: <><PhotoSlider mode={mode} ratio="16 / 11" /><ModeChips mode={mode} setMode={setMode} className="a-modes" /></> },
+    { cap: 'Конкурентный анализ', to: '/price', vis: <Combo doc={<ReportVis />} to="/price" title="Конкурентный анализ" onLesson={openLesson} /> },
+    { cap: 'Презентация объекта', to: '/pres', vis: <Combo doc={<PresVis />} to="/pres" title="Презентация объекта" onLesson={openLesson} /> },
+    { cap: 'Пост для соцсетей', to: '/post', vis: <Combo doc={<PostVis />} to="/post" title="Пост для соцсетей" onLesson={openLesson} /> },
+    { cap: 'Личная AI-фотосессия', to: '/portraits', vis: <img className="v-cover" src="./img/photosession-card.webp" alt="Личная AI-фотосессия" /> }
+  ]
   const move = (d) => { const r = rail.current; if (r) r.scrollBy({ left: d * r.clientWidth * 0.7, behavior: 'smooth' }) }
 
   return (
@@ -24,16 +37,14 @@ export default function LandingA({ onLogin, loggedIn }) {
         <div className="a-top-in">
           <a className="brand" href="#/"><img src="./img/logo.png" alt="" /><span>WINNI</span></a>
           <nav className="a-links" aria-label="Разделы">
-            <button onClick={() => scrollTo('can')}>Возможности</button>
-            <button onClick={() => scrollTo('video')}>Видео</button>
-            <button onClick={() => scrollTo('price')}>Подписки</button>
-            <button onClick={() => scrollTo('faq')}>Вопросы</button>
+            {NAV.map(([l, id]) => <button key={id} onClick={() => scrollTo(id)}>{l}</button>)}
           </nav>
           <div className="row a-top-btns">
             {loggedIn ? <a className="a-pill a-pill-acc" href="#/home">В кабинет</a> : <>
               <button className="a-pill" onClick={() => onLogin(null)}>Войти</button>
               <button className="a-pill a-pill-acc" onClick={start}><span className="hide-xs">Попробовать бесплатно</span><span className="show-xs">Попробовать</span></button>
             </>}
+            <MobileMenu items={NAV} />
           </div>
         </div>
       </header>
@@ -53,7 +64,7 @@ export default function LandingA({ onLogin, loggedIn }) {
 
         <div className="a-rail-wrap">
           <div className="a-rail" ref={rail}>
-            {SLIDES.map((s) => (
+            {slides.map((s) => (
               <figure className="a-slide" key={s.cap}>
                 <div className="a-slide-vis">{s.vis}</div>
                 <figcaption><span>{s.cap}</span><button onClick={() => open(s.to)}>Попробовать бесплатно<Icon name="right" size={16} stroke={2.6} /></button></figcaption>
@@ -122,6 +133,7 @@ export default function LandingA({ onLogin, loggedIn }) {
           </div>
         </div>
       </footer>
+      {lessonModal}
     </div>
   )
 }

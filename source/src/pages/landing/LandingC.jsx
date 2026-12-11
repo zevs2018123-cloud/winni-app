@@ -1,16 +1,87 @@
-import { useState } from 'react'
-import { Icon, BeforeAfter } from '../../ui.jsx'
+import { useEffect, useState } from 'react'
+import { Icon } from '../../ui.jsx'
 import { BOT_URL, SUPPORT_URL, OFFER, START_OFFER, PROMO } from '../../data.js'
-import { nb, scrollTo, MAIN, PORTRAITS, MORE, TOOLS, HeroVideo, useLanding, Plans, Faq, Founder } from './common.jsx'
+import { nb, scrollTo, MAIN, PORTRAITS, MORE, ReportVis, PresVis, PostVis, HeroVideo, useLanding, Plans, Faq, Founder, usePhotoMode, ModeChips, PhotoSlider, PhoneVideo, lessonFor, useLessonModal, MobileMenu } from './common.jsx'
 
-// Вариант C «Строгий»: по мотивам harvey.ai. Шрифт с засечками, спокойная палитра, кадр кабинета в текстурной рамке.
+// Вариант C «Строгий»: по мотивам harvey.ai. Шрифт с засечками, спокойная палитра, живое окно кабинета в текстурной рамке.
 
-const SIDE = TOOLS.slice(0, 7)
+const NAV = [['Возможности', 'can'], ['Как работает', 'video'], ['Подписки', 'price'], ['Вопросы', 'faq']]
+const PANES = [
+  { id: 'photo', icon: 'camera', title: 'Улучшение фото объекта', sub: 'Пример обработки. Передвиньте разделитель.' },
+  { id: 'price', icon: 'chart', title: 'Конкурентный анализ', sub: 'Пример отчёта' },
+  { id: 'pres', icon: 'slides', title: 'Презентация объекта', sub: 'Пример презентации' },
+  { id: 'post', icon: 'pen', title: 'Пост для соцсетей', sub: 'Пример' },
+  { id: 'portraits', icon: 'user', title: 'Личная AI-фотосессия', sub: 'Пример' }
+]
+
+function Field({ label, value, cta, onCta }) {
+  return (
+    <div className="c-field">
+      <span className="c-cap">{label}</span>
+      <span className="c-input">{value}</span>
+      <button className="c-btn c-btn-solid" onClick={onCta}>{cta}</button>
+    </div>
+  )
+}
 
 export default function LandingC({ onLogin, loggedIn }) {
   const { start, open } = useLanding(onLogin, loggedIn)
   const [year, setYear] = useState(true)
+  const [pane, setPane] = useState(0)
+  const [auto, setAuto] = useState(true)
+  const { mode, setMode } = usePhotoMode()
+  const [openLesson, lessonModal] = useLessonModal()
   const rows = [...MAIN, PORTRAITS]
+
+  useEffect(() => {
+    if (!auto || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => setPane((i) => (i + 1) % PANES.length), 6000)
+    return () => clearInterval(t)
+  }, [auto])
+  const pick = (i) => { setAuto(false); setPane(i) }
+  const p = PANES[pane]
+
+  let body
+  if (p.id === 'photo') {
+    body = (
+      <div className="c-win-body">
+        <PhotoSlider mode={mode} ratio="16 / 10" />
+        <div className="c-win-modes">
+          <span className="c-cap">Режим</span>
+          <ModeChips mode={mode} setMode={(m) => { setAuto(false); setMode(m) }} className="c-modes" />
+        </div>
+      </div>
+    )
+  } else if (p.id === 'price') {
+    body = (
+      <div className="c-win-split">
+        <div className="c-win-form">
+          <Field label="Адрес и площадь или ссылка ЦИАН" value="Москва, Профсоюзная ул., 54 м²" cta="Сделать анализ" onCta={() => open('/price')} />
+          <div className="c-files"><span><Icon name="download" size={15} />PDF для собственника</span><span><Icon name="download" size={15} />Таблица Excel</span></div>
+        </div>
+        <div className="c-doc"><ReportVis /></div>
+      </div>
+    )
+  } else if (p.id === 'pres') {
+    body = (
+      <div className="c-win-split">
+        <div className="c-win-form">
+          <Field label="Ссылка на объявление ЦИАН или Авито" value="https://cian.ru/sale/flat/…" cta="Собрать презентацию" onCta={() => open('/pres')} />
+          <div className="c-files"><span><Icon name="download" size={15} />PDF для клиента</span></div>
+        </div>
+        <div className="c-doc"><PresVis /></div>
+      </div>
+    )
+  } else if (p.id === 'post') {
+    body = (
+      <div className="c-win-split">
+        <div className="c-doc c-doc-dark"><PostVis /></div>
+        <div className="c-win-phone"><PhoneVideo to="/post" title="Пост для соцсетей" onOpen={openLesson} /></div>
+      </div>
+    )
+  } else {
+    body = <div className="c-win-img"><img src="./img/photosession-card.webp" alt="Личная AI-фотосессия" /></div>
+  }
 
   return (
     <div className="vc l-page">
@@ -22,16 +93,14 @@ export default function LandingC({ onLogin, loggedIn }) {
         <div className="c-top-in">
           <a className="c-logo" href="#/"><img src="./img/logo.png" alt="" /><span className="c-logo-t">WINNI</span></a>
           <nav className="c-links" aria-label="Разделы">
-            <button onClick={() => scrollTo('can')}>Возможности</button>
-            <button onClick={() => scrollTo('video')}>Как работает</button>
-            <button onClick={() => scrollTo('price')}>Подписки</button>
-            <button onClick={() => scrollTo('faq')}>Вопросы</button>
+            {NAV.map(([l, id]) => <button key={id} onClick={() => scrollTo(id)}>{l}</button>)}
           </nav>
           <div className="row c-top-btns">
             {loggedIn ? <a className="c-btn c-btn-solid" href="#/home">В кабинет</a> : <>
               <button className="c-btn c-btn-line" onClick={() => onLogin(null)}>Войти</button>
               <button className="c-btn c-btn-solid" onClick={start}><span className="hide-xs">Попробовать бесплатно</span><span className="show-xs">Попробовать</span></button>
             </>}
+            <MobileMenu items={NAV} />
           </div>
         </div>
       </header>
@@ -51,21 +120,21 @@ export default function LandingC({ onLogin, loggedIn }) {
       <section className="c-wrap">
         <div className="c-stage">
           <div className="c-window">
-            <aside className="c-win-side" aria-hidden="true">
+            <aside className="c-win-side">
               <div className="c-win-brand"><img src="./img/logo.png" alt="" />WINNI</div>
-              {SIDE.map((t, i) => <span key={t.to} className={i === 0 ? 'on' : ''}><Icon name={t.icon} size={15} />{t.title}</span>)}
+              {PANES.map((t, i) => (
+                <button key={t.id} className={i === pane ? 'on' : ''} onClick={() => pick(i)}>
+                  <Icon name={t.icon} size={15} />{t.title}
+                  {i === pane && auto && <i className="c-progress" key={pane} />}
+                </button>
+              ))}
             </aside>
             <div className="c-win-main">
-              <div className="c-win-head"><b>Улучшение фото объекта</b><span>Пример обработки. Передвиньте разделитель.</span></div>
-              <div className="c-win-body">
-                <BeforeAfter before="./img/before.webp" after="./img/after.webp" hint={false} ratio="16 / 10" />
-                <div className="c-win-modes" aria-hidden="true">
-                  <span className="c-cap">Режим</span>
-                  <span className="on">Умное улучшение</span>
-                  <span>Антизнак</span>
-                  <span>Свой запрос</span>
-                </div>
+              <div className="c-win-tabs" role="tablist">
+                {PANES.map((t, i) => <button key={t.id} role="tab" aria-selected={i === pane} className={i === pane ? 'on' : ''} onClick={() => pick(i)}>{t.title}</button>)}
               </div>
+              <div className="c-win-head"><b>{p.title}</b><span>{p.sub}</span></div>
+              <div className="c-win-pane" key={p.id} onPointerDown={() => setAuto(false)}>{body}</div>
             </div>
           </div>
         </div>
@@ -89,16 +158,22 @@ export default function LandingC({ onLogin, loggedIn }) {
       <section className="c-wrap c-sec" id="can">
         <h2 className="c-h2">Возможности WINNI</h2>
         <div className="c-rows">
-          {rows.map((f) => (
-            <article className={'c-row' + (f.to === '/portraits' ? ' c-row-wide' : '')} key={f.to}>
-              <h3>{nb(f.title)}</h3>
-              <div className="c-row-txt">
-                <p>{f.text}</p>
-                <button className="c-link" onClick={() => open(f.to)}>Попробовать бесплатно<Icon name="right" size={16} stroke={2.4} /></button>
-              </div>
-              <div className="c-row-vis">{f.vis}</div>
-            </article>
-          ))}
+          {rows.map((f) => {
+            const l = lessonFor(f.to, f.title)
+            return (
+              <article className={'c-row' + (f.to === '/portraits' ? ' c-row-wide' : '')} key={f.to}>
+                <h3>{nb(f.title)}</h3>
+                <div className="c-row-txt">
+                  <p>{f.text}</p>
+                  <div className="c-row-links">
+                    <button className="c-link" onClick={() => open(f.to)}>Попробовать бесплатно<Icon name="right" size={16} stroke={2.4} /></button>
+                    {l && <button className="c-link c-link-mute" onClick={() => openLesson(l)}><Icon name="play" size={14} />Смотреть, как работает</button>}
+                  </div>
+                </div>
+                <div className="c-row-vis">{f.vis}</div>
+              </article>
+            )
+          })}
         </div>
         <div className="c-more">
           <h3>Ещё в WINNI</h3>
@@ -106,7 +181,7 @@ export default function LandingC({ onLogin, loggedIn }) {
             {MORE.map((m) => (
               <button key={m.to} onClick={() => open(m.to)}>
                 <Icon name={m.icon} size={20} />
-                <b>{m.title}</b>
+                <b>{nb(m.title)}</b>
                 <span>{m.sub}</span>
               </button>
             ))}
@@ -136,6 +211,7 @@ export default function LandingC({ onLogin, loggedIn }) {
           </div>
         </div>
       </footer>
+      {lessonModal}
     </div>
   )
 }

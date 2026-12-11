@@ -1,26 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Icon, BeforeAfter } from '../../ui.jsx'
+import { Icon } from '../../ui.jsx'
 import { BOT_URL, SUPPORT_URL, OFFER, START_OFFER, PROMO_PARTS } from '../../data.js'
-import { nb, scrollTo, MAIN, PORTRAITS, MORE, ReportVis, PresVis, PostVis, HeroVideo, useLanding, Plans, Faq, Founder } from './common.jsx'
+import { nb, scrollTo, MAIN, PORTRAITS, MORE, ReportVis, PresVis, PostVis, HeroVideo, useLanding, Plans, Faq, Founder, usePhotoMode, ModeChips, PhotoSlider, PhoneVideo, lessonFor, useLessonModal, MobileMenu } from './common.jsx'
 
 // Вариант B «Тёплый»: по мотивам syntx.ai. Тёплый тёмный фон, полноэкранный первый экран, вкладки с веером примеров.
 
-const WORDS = ['Фото', 'Анализ', 'Презентации', 'Посты', 'Сторис']
-
-const fan = (center, side = ['./img/before.webp', './img/after.webp']) => (
-  <div className="b-fan" aria-hidden="true">
-    <div className="b-fan-card l"><img src={side[0]} alt="" /></div>
-    <div className="b-fan-card r"><img src={side[1]} alt="" /></div>
-    <div className="b-fan-card c">{center}</div>
-  </div>
-)
-
+const NAV = [['Возможности', 'can'], ['Видео', 'video'], ['Подписки', 'price'], ['Вопросы', 'faq']]
 const TABS = [
-  { ...MAIN[0], tab: 'Фото', fan: fan(<BeforeAfter before="./img/before.webp" after="./img/after.webp" hint={false} ratio="3 / 4" />) },
-  { ...MAIN[1], tab: 'Конкурентный анализ', fan: fan(<div className="b-sheet"><ReportVis /></div>) },
-  { ...MAIN[2], tab: 'Презентация', fan: fan(<div className="b-sheet"><PresVis /></div>) },
-  { ...MAIN[3], tab: 'Пост', fan: fan(<div className="b-sheet"><PostVis /></div>) },
-  { ...PORTRAITS, tab: 'AI-фотосессия', fan: fan(<img className="v-cover" src="./img/photosession-card.webp" alt="" />, ['./img/photosession-card.webp', './img/photosession-card.webp']) }
+  { ...MAIN[0], tab: 'Фото', word: 'Фото' },
+  { ...MAIN[1], tab: 'Конкурентный анализ', word: 'Анализ', doc: <ReportVis /> },
+  { ...MAIN[2], tab: 'Презентация', word: 'Презентации', doc: <PresVis /> },
+  { ...MAIN[3], tab: 'Пост', word: 'Посты', doc: <PostVis /> },
+  { ...PORTRAITS, tab: 'AI-фотосессия', word: 'Фотосессия' }
 ]
 
 export default function LandingB({ onLogin, loggedIn }) {
@@ -28,12 +19,44 @@ export default function LandingB({ onLogin, loggedIn }) {
   const [year, setYear] = useState(true)
   const [tab, setTab] = useState(0)
   const [w, setW] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const { mode, setMode } = usePhotoMode()
+  const [openLesson, lessonModal] = useLessonModal()
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const t = setInterval(() => setW((i) => (i + 1) % WORDS.length), 2200)
+    if (paused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => setW((i) => (i + 1) % TABS.length), 2200)
     return () => clearInterval(t)
-  }, [])
+  }, [paused])
   const cur = TABS[tab]
+  const lesson = lessonFor(cur.to, cur.title)
+  const jump = (i) => { setTab(i); scrollTo('can') }
+
+  let fan
+  if (cur.to === '/photo') {
+    fan = (
+      <div className="b-fan" aria-label="Пример улучшения фото">
+        <div className="b-fan-card l"><img src={mode.before} alt="" /></div>
+        <div className="b-fan-card r"><img src={mode.after} alt="" /></div>
+        <div className="b-fan-card c"><PhotoSlider mode={mode} ratio="3 / 4" /></div>
+      </div>
+    )
+  } else if (cur.doc) {
+    fan = (
+      <div className="b-fan">
+        <div className="b-fan-card l b-doc"><div className="b-sheet">{cur.doc}</div></div>
+        <div className="b-fan-card r"><img src="./img/after.webp" alt="" /></div>
+        <div className="b-fan-card c b-fan-phone"><PhoneVideo to={cur.to} title={cur.title} onOpen={openLesson} /></div>
+      </div>
+    )
+  } else {
+    fan = (
+      <div className="b-fan">
+        <div className="b-fan-card l"><img src="./img/photosession-card.webp" alt="" style={{ objectPosition: '0 50%' }} /></div>
+        <div className="b-fan-card r"><img src="./img/photosession-card.webp" alt="" style={{ objectPosition: '100% 50%' }} /></div>
+        <div className="b-fan-card c b-fan-wide"><img src="./img/photosession-card.webp" alt="Личная AI-фотосессия" /></div>
+      </div>
+    )
+  }
 
   return (
     <div className="vb l-page">
@@ -46,22 +69,23 @@ export default function LandingB({ onLogin, loggedIn }) {
         <div className="b-top-in">
           <a className="brand" href="#/"><img src="./img/logo.png" alt="" /><span>WINNI</span></a>
           <nav className="b-links" aria-label="Разделы">
-            <button onClick={() => scrollTo('can')}>Возможности</button>
-            <button onClick={() => scrollTo('price')}>Подписки</button>
-            <button onClick={() => scrollTo('faq')}>Вопросы</button>
+            {NAV.map(([l, id]) => <button key={id} onClick={() => scrollTo(id)}>{l}</button>)}
           </nav>
           <div className="row b-top-btns">
             {loggedIn ? <a className="b-btn b-btn-acc" href="#/home">В кабинет</a> : <>
               <button className="b-login" onClick={() => onLogin(null)}>Войти</button>
               <button className="b-btn b-btn-acc" onClick={start}><span className="hide-xs">Попробовать бесплатно</span><span className="show-xs">Попробовать</span></button>
             </>}
+            <MobileMenu items={NAV} />
           </div>
         </div>
       </header>
 
       <section className="b-hero">
         <img className="b-hero-bg" src="./img/after.webp" alt="" />
-        <div className="b-hero-pill" aria-hidden="true"><span key={w}>{WORDS[w]}</span></div>
+        <button className="b-hero-pill" onClick={() => jump(w)} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-label={'Открыть: ' + TABS[w].tab}>
+          <span key={w}>{TABS[w].word}</span>
+        </button>
         <div className="b-hero-in">
           <div className="b-brand">WINNI</div>
           <h1 className="b-h1">Профессиональный <span className="nw">AI-сервис</span> для&nbsp;риелторов</h1>
@@ -97,15 +121,19 @@ export default function LandingB({ onLogin, loggedIn }) {
           <div className="b-show-txt">
             <h3>{nb(cur.title)}</h3>
             <p>{cur.text}</p>
-            <button className="b-btn b-btn-acc" onClick={() => open(cur.to)}>Попробовать бесплатно<Icon name="right" size={18} stroke={2.6} /></button>
+            {cur.to === '/photo' && <ModeChips mode={mode} setMode={setMode} className="b-modes" />}
+            <div className="b-show-btns">
+              <button className="b-btn b-btn-acc b-btn-xl" onClick={() => open(cur.to)}>Попробовать бесплатно<Icon name="right" size={18} stroke={2.6} /></button>
+              {lesson && <button className="b-btn b-btn-ghost b-btn-xl" onClick={() => openLesson(lesson)}><Icon name="play" size={16} />Смотреть, как работает</button>}
+            </div>
           </div>
-          <div className="b-show-vis">{cur.fan}</div>
+          <div className="b-show-vis">{fan}</div>
         </div>
 
         <h3 className="b-more-h">Ещё в WINNI</h3>
         <div className="b-chips">
           {MORE.map((m) => (
-            <button key={m.to} onClick={() => open(m.to)}><Icon name={m.icon} size={18} />{m.title}</button>
+            <button key={m.to} onClick={() => open(m.to)} title={m.sub}><Icon name={m.icon} size={18} />{m.title}</button>
           ))}
         </div>
       </section>
@@ -132,6 +160,7 @@ export default function LandingB({ onLogin, loggedIn }) {
           </div>
         </div>
       </footer>
+      {lessonModal}
     </div>
   )
 }

@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Icon } from '../../ui.jsx'
-import { PLANS, LP_FAQ, SUPPORT_URL, OFFER, HERO_VIDEO } from '../../data.js'
+import { useEffect, useRef, useState } from 'react'
+import { Icon, BeforeAfter } from '../../ui.jsx'
+import { PLANS, LP_FAQ, SUPPORT_URL, OFFER, HERO_VIDEO, LESSONS } from '../../data.js'
+import { VideoModal } from '../Learn.jsx'
 import { fmt, go } from '../../store.jsx'
 
 // Общие тексты и блоки главной. Названия и формулировки функций взяты с app.winnibot.ru/web
@@ -210,6 +211,97 @@ export function Founder() {
         <ul className="l-facts">{FACTS.map((f) => <li key={f}>{f}</li>)}</ul>
         <p className="lp-lead">Его опыт и понимание рынка легли в основу WINNI.</p>
       </div>
+    </div>
+  )
+}
+
+// ---------- Интерактив: режимы улучшения фото ----------
+// Картинки «до» для режимов: заглушки для проверки. smart-before и mark-before сделаны из того же снимка
+export const PHOTO_MODES = [
+  { id: 'smart', title: 'Умное улучшение', before: './img/smart-before.webp', after: './img/after.webp' },
+  { id: 'mark', title: 'Антизнак', before: './img/mark-before.webp', after: './img/after.webp' },
+  { id: 'custom', title: 'Свой запрос', before: './img/before.webp', after: './img/after.webp', prompt: 'Уберите вещи с дивана и пола' }
+]
+
+export function usePhotoMode() {
+  const [id, setId] = useState('custom')
+  const mode = PHOTO_MODES.find((m) => m.id === id)
+  return { mode, setMode: setId }
+}
+
+export function ModeChips({ mode, setMode, className = '' }) {
+  return (
+    <div className={'mode-chips ' + className} role="group" aria-label="Режим обработки">
+      {PHOTO_MODES.map((m) => (
+        <button key={m.id} className={m.id === mode.id ? 'on' : ''} aria-pressed={m.id === mode.id} onClick={(e) => { e.stopPropagation(); setMode(m.id) }}>{m.title}</button>
+      ))}
+    </div>
+  )
+}
+
+export function PhotoSlider({ mode, ratio = '4 / 3' }) {
+  return (
+    <div className="photo-slider">
+      <BeforeAfter key={mode.id} before={mode.before} after={mode.after} hint={false} ratio={ratio} />
+      {mode.prompt && <span className="photo-prompt"><Icon name="pen" size={14} />{mode.prompt}</span>}
+    </div>
+  )
+}
+
+// ---------- Интерактив: запись экрана в «телефоне» ----------
+// Видео — записи экрана из демо: заглушки, пока нет роликов по каждой функции
+export const FN_LESSON = { '/photo': 'photo', '/price': 'price', '/pres': 'pres', '/post': 'post' }
+export const lessonFor = (to, title) => {
+  const l = LESSONS.find((x) => x.id === FN_LESSON[to])
+  return l ? { ...l, title, sub: 'Как это выглядит в кабинете' } : null
+}
+
+export function PhoneVideo({ to, title, onOpen, className = '' }) {
+  const l = lessonFor(to, title)
+  const ref = useRef(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause() }, { threshold: 0.35 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+  if (!l) return null
+  return (
+    <button className={'phone ' + className} onClick={(e) => { e.stopPropagation(); onOpen(l) }} aria-label={'Смотреть видео: ' + title}>
+      <span className="phone-screen">
+        <video ref={ref} src={l.src} poster={l.poster} muted loop playsInline preload="none" />
+      </span>
+      <span className="phone-play"><Icon name="play" size={14} />Смотреть</span>
+    </button>
+  )
+}
+
+export function useLessonModal() {
+  const [lesson, setLesson] = useState(null)
+  const modal = lesson ? <VideoModal lesson={lesson} onClose={() => setLesson(null)} /> : null
+  return [setLesson, modal]
+}
+
+// ---------- Мобильное меню ----------
+export function MobileMenu({ items, className = '' }) {
+  const [openMenu, setOpenMenu] = useState(false)
+  useEffect(() => {
+    if (!openMenu) return
+    const close = () => setOpenMenu(false)
+    window.addEventListener('scroll', close, { passive: true, once: true })
+    return () => window.removeEventListener('scroll', close)
+  }, [openMenu])
+  return (
+    <div className={'mm ' + className}>
+      <button className="mm-btn" aria-expanded={openMenu} aria-label="Меню" onClick={() => setOpenMenu((v) => !v)}>
+        <span /><span /><span />
+      </button>
+      {openMenu && (
+        <div className="mm-panel">
+          {items.map(([label, id]) => <button key={id} onClick={() => { setOpenMenu(false); scrollTo(id) }}>{label}</button>)}
+        </div>
+      )}
     </div>
   )
 }
