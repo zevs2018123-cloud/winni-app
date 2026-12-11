@@ -7,6 +7,7 @@ export const BOT_URL = 'https://t.me/realty_story_bot'
 
 // Главная: тексты взяты с app.winnibot.ru/web
 export const OFFER = { title: 'Подписка за 1 ₽', sub: 'Первый месяц на тарифе Стандарт или Про' }
+export const START_OFFER = 'На старте бесплатно: 3 улучшения фото и 3 анализа цены'
 // Ролик с Николаем на первом экране. Пока ролика нет в проекте, стоит запись экрана: заменить src на файл ролика
 export const HERO_VIDEO = { src: './video/intro.mp4', vtt: './video/intro.vtt', poster: './img/poster.webp' }
 export const PROMO = 'Год по цене 8 месяцев и месячный пакет токенов в подарок'

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon, BeforeAfter } from '../ui.jsx'
-import { PLANS, LP_FAQ, BOT_URL, SUPPORT_URL, OFFER, PROMO, HERO_VIDEO } from '../data.js'
+import { PLANS, LP_FAQ, BOT_URL, SUPPORT_URL, OFFER, START_OFFER, PROMO, HERO_VIDEO } from '../data.js'
 import { fmt, go } from '../store.jsx'
 
 // Названия и формулировки функций взяты с app.winnibot.ru/web
@@ -162,15 +162,33 @@ export default function Landing({ onLogin, query, loggedIn }) {
       <section className="l-wrap l-hero">
         <div className="l-hero-txt">
           <h1 className="lp-h1">Профессиональный AI-сервис для&nbsp;риелторов</h1>
-          <HeroVideo />
-          <div className="l-offer-card">
-            <div><b>{OFFER.title}</b><span>{OFFER.sub}</span></div>
+          <p className="lp-lead">Улучшение фото объекта, конкурентный анализ, презентации объекта и контент для личного бренда.</p>
+          <div className="l-hero-cta">
             <button className="btn btn-gold btn-xl" onClick={start}>Попробовать бесплатно</button>
+            <button className="l-watch" onClick={() => scrollTo('video')}>
+              <span className="l-play"><Icon name="play" size={18} /></span>
+              <b>Как работает WINNI</b>
+            </button>
           </div>
+          <p className="l-offer"><Icon name="check" size={22} stroke={3} />{START_OFFER}</p>
         </div>
         <div className="l-hero-vis">
           <BeforeAfter before="./img/before.webp" after="./img/after.webp" hint={false} />
           <p className="l-caption">Пример обработки. Передвиньте разделитель.</p>
+        </div>
+      </section>
+
+      <section className="l-wrap l-sec l-sec-video" id="video">
+        <div className="l-vid">
+          <HeroVideo />
+          <div className="l-vid-side">
+            <h2 className="l-h2">Как работает WINNI</h2>
+            <p className="lp-lead">Николай Винидиктов, основатель WINNI</p>
+            <div className="l-offer-card">
+              <div><b>{OFFER.title}</b><span>{OFFER.sub}</span></div>
+              <button className="btn btn-gold btn-xl" onClick={start}>Попробовать бесплатно</button>
+            </div>
+          </div>
         </div>
       </section>
 
