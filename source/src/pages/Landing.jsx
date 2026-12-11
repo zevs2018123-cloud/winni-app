@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon, BeforeAfter } from '../ui.jsx'
-import { PLANS, LP_FAQ, BOT_URL, SUPPORT_URL, LESSONS, OFFER, PROMO } from '../data.js'
+import { PLANS, LP_FAQ, BOT_URL, SUPPORT_URL, OFFER, PROMO, HERO_VIDEO } from '../data.js'
 import { fmt, go } from '../store.jsx'
-import { VideoModal } from './Learn.jsx'
 
 // Названия и формулировки функций взяты с app.winnibot.ru/web
 
@@ -78,7 +77,7 @@ const MAIN = [
   { vis: <PostVis />, title: 'Пост для соцсетей', to: '/post', text: 'Посты для продвижения личного бренда. Если идей нет, WINNI напишет пост по актуальной новости мира недвижимости.' }
 ]
 
-const PORTRAITS = { vis: <img className="v-cover" src="./img/photosession.webp" alt="Личная AI-фотосессия: ваши фото и готовые AI-фото" />, title: 'Личная AI-фотосессия', to: '/portraits', text: 'Загрузите от 1 до 5 своих фотографий, выберите готовый сценарий или напишите собственный запрос. WINNI создаст изображения для работы, соцсетей и личного бренда.' }
+const PORTRAITS = { vis: <img className="v-cover" src="./img/photosession-card.webp" alt="Личная AI-фотосессия: ваши фото и готовые AI-фото" />, title: 'Личная AI-фотосессия', to: '/portraits', text: 'Загрузите от 1 до 5 своих фотографий, выберите готовый сценарий или напишите собственный запрос. WINNI создаст изображения для работы, соцсетей и личного бренда.' }
 
 const MORE = [
   { icon: 'phone', title: 'AI-сторис', sub: 'Сторис объекта по описанию и фото или личные сторис по готовому посту', to: '/stories' },
@@ -96,24 +95,41 @@ const FACTS = [
 
 function Card({ f, onOpen, wide }) {
   return (
-    <a className={'l-feat' + (wide ? ' l-wide' : '')} href={'#' + f.to} onClick={(e) => { e.preventDefault(); onOpen(f.to) }}>
+    <div className={'l-feat' + (wide ? ' l-wide' : '')}>
       <div className="l-feat-vis">{f.vis}</div>
       <div className="l-feat-txt">
         <h3>{f.title}</h3>
         <p>{f.text}</p>
-        <span className="l-go">Попробовать<Icon name="right" size={20} stroke={2.6} /></span>
+        <button className="btn btn-line l-try" onClick={() => onOpen(f.to)}>Попробовать бесплатно</button>
       </div>
-    </a>
+    </div>
+  )
+}
+
+function HeroVideo() {
+  const [play, setPlay] = useState(false)
+  if (play) {
+    return (
+      <div className="l-video">
+        <video src={HERO_VIDEO.src} poster={HERO_VIDEO.poster} controls autoPlay playsInline>
+          {HERO_VIDEO.vtt && <track kind="subtitles" srcLang="ru" label="Русский" src={HERO_VIDEO.vtt} default />}
+        </video>
+      </div>
+    )
+  }
+  return (
+    <button className="l-video" onClick={() => setPlay(true)} aria-label="Смотреть видео: как работает WINNI">
+      <img src={HERO_VIDEO.poster} alt="" />
+      <span className="l-video-label"><span className="l-play"><Icon name="play" size={20} /></span>Как работает WINNI</span>
+    </button>
   )
 }
 
 export default function Landing({ onLogin, query, loggedIn }) {
   const [year, setYear] = useState(true)
-  const [video, setVideo] = useState(false)
 
   const start = () => (loggedIn ? go('/home') : onLogin(null))
   const open = (to) => (loggedIn ? go(to) : onLogin('Войдите, чтобы открыть функцию.'))
-  const intro = { ...LESSONS[0], title: 'Как работает WINNI', sub: 'Обзор личного кабинета' }
 
   useEffect(() => { if (query?.faq) setTimeout(() => scrollTo('faq'), 50) }, [])
 
@@ -137,7 +153,7 @@ export default function Landing({ onLogin, query, loggedIn }) {
               ? <a className="btn btn-gold l-top-cta" href="#/home">В кабинет</a>
               : <>
                 <button className="l-login" onClick={() => onLogin(null)}>Войти</button>
-                <button className="btn btn-gold l-top-cta" onClick={start}><span className="hide-xs">Начать бесплатно</span><span className="show-xs">Начать</span></button>
+                <button className="btn btn-gold l-top-cta" onClick={start}><span className="hide-xs">Попробовать бесплатно</span><span className="show-xs">Попробовать</span></button>
               </>}
           </div>
         </div>
@@ -146,15 +162,11 @@ export default function Landing({ onLogin, query, loggedIn }) {
       <section className="l-wrap l-hero">
         <div className="l-hero-txt">
           <h1 className="lp-h1">Профессиональный AI-сервис для&nbsp;риелторов</h1>
-          <p className="lp-lead">Улучшение фото объекта, конкурентный анализ, презентации объекта и контент для личного бренда.</p>
-          <div className="l-hero-cta">
-            <button className="btn btn-gold btn-xl" onClick={start}>Начать бесплатно</button>
-            <button className="l-watch" onClick={() => setVideo(true)}>
-              <span className="l-play"><Icon name="play" size={18} /></span>
-              <b>Как работает WINNI</b>
-            </button>
+          <HeroVideo />
+          <div className="l-offer-card">
+            <div><b>{OFFER.title}</b><span>{OFFER.sub}</span></div>
+            <button className="btn btn-gold btn-xl" onClick={start}>Попробовать бесплатно</button>
           </div>
-          <p className="l-offer"><Icon name="check" size={22} stroke={3} />{OFFER}</p>
         </div>
         <div className="l-hero-vis">
           <BeforeAfter before="./img/before.webp" after="./img/after.webp" hint={false} />
@@ -186,10 +198,7 @@ export default function Landing({ onLogin, query, loggedIn }) {
         <div className="l-founder">
           <div className="l-founder-img"><img src="./img/founder.webp" alt="Николай Винидиктов, основатель WINNI" /></div>
           <div className="l-founder-txt">
-            <div className="l-founder-name">
-              <img src="./img/founder.webp" alt="" />
-              <div><b>Николай Винидиктов</b><span>основатель WINNI</span></div>
-            </div>
+            <div className="l-founder-name"><b>Николай Винидиктов</b><span>основатель WINNI</span></div>
             <h2 className="l-h2">Создан профессионалами для&nbsp;профессионалов</h2>
             <ul className="l-facts">{FACTS.map((f) => <li key={f}>{f}</li>)}</ul>
             <p className="lp-lead">Его опыт и понимание рынка легли в основу WINNI.</p>
@@ -197,11 +206,24 @@ export default function Landing({ onLogin, query, loggedIn }) {
         </div>
       </section>
 
-      <section className="l-wrap l-sec" id="price">
+      <section className="l-wrap l-sec" id="faq">
+        <div className="l-faq">
+          <div className="l-faq-side">
+            <h2 className="l-h2">Частые вопросы</h2>
+            <p className="lp-lead">Остались вопросы? Напишите нам в Telegram.</p>
+            <a className="btn btn-line" href={SUPPORT_URL} target="_blank" rel="noreferrer"><Icon name="send" size={20} />Написать в поддержку</a>
+          </div>
+          <div className="faq stack-s">
+            {LP_FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="l-wrap l-sec l-sec-last" id="price">
         <div className="l-sec-head">
           <div className="l-sec-title">
             <h2 className="l-h2">Подписки WINNI</h2>
-            <p className="lp-lead">Все функции доступны на любом тарифе. Тарифы отличаются ежемесячным пакетом токенов.</p>
+            <p className="lp-lead"><b className="gold-text">{OFFER.title}</b> на первый месяц Стандарт или Про. Все функции доступны на любом тарифе, тарифы отличаются пакетом токенов.</p>
           </div>
           <div className="seg l-seg" role="group" aria-label="Период оплаты">
             <button className={!year ? 'on' : ''} onClick={() => setYear(false)}>На месяц</button>
@@ -221,36 +243,13 @@ export default function Landing({ onLogin, query, loggedIn }) {
                 {year && <li className="gift"><b>+{fmt(p.tokens)} токенов</b> в подарок за год</li>}
                 <li>Все функции WINNI</li>
               </ul>
-              <button className={'btn btn-block ' + (p.best ? 'btn-gold' : 'btn-line')} onClick={start}>Выбрать</button>
+              <button className={'btn btn-block ' + (p.best ? 'btn-gold' : 'btn-line')} onClick={start}>Попробовать бесплатно</button>
             </div>
           ))}
         </div>
         <div className="l-agency">
           <div><b>Для агентств недвижимости</b><span>Командная подписка: общий пакет токенов для сотрудников и админ-режим для руководителя. Условия по запросу.</span></div>
           <a className="btn btn-line" href={SUPPORT_URL} target="_blank" rel="noreferrer">Обсудить условия</a>
-        </div>
-      </section>
-
-      <section className="l-wrap l-sec" id="faq">
-        <div className="l-faq">
-          <div className="l-faq-side">
-            <h2 className="l-h2">Частые вопросы</h2>
-            <p className="lp-lead">Остались вопросы? Напишите нам в Telegram.</p>
-            <a className="btn btn-line" href={SUPPORT_URL} target="_blank" rel="noreferrer"><Icon name="send" size={20} />Написать в поддержку</a>
-          </div>
-          <div className="faq stack-s">
-            {LP_FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
-          </div>
-        </div>
-      </section>
-
-      <section className="l-wrap l-sec l-sec-last">
-        <div className="l-final">
-          <div>
-            <h2 className="l-h2">Попробуйте WINNI в работе</h2>
-            <p className="lp-lead">Выберите инструмент и создайте первый результат.</p>
-          </div>
-          <button className="btn btn-gold btn-xl" onClick={start}>Начать бесплатно</button>
         </div>
       </section>
 
@@ -265,7 +264,6 @@ export default function Landing({ onLogin, query, loggedIn }) {
         </div>
       </footer>
 
-      {video && <VideoModal lesson={intro} onClose={() => setVideo(false)} />}
     </div>
   )
 }
