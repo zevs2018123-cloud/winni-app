@@ -1,0 +1,215 @@
+import { useState } from 'react'
+import { Icon } from '../../ui.jsx'
+import { PLANS, LP_FAQ, SUPPORT_URL, OFFER, HERO_VIDEO } from '../../data.js'
+import { fmt, go } from '../../store.jsx'
+
+// Общие тексты и блоки главной. Названия и формулировки функций взяты с app.winnibot.ru/web
+
+// Слова с дефисом (AI-сервис) не переносим по дефису
+export const nb = (t) => t.split(' ').flatMap((w, i) => [i ? ' ' : null, w.includes('-') ? <span key={i} className="nw">{w}</span> : w]).filter((x) => x !== null)
+
+export const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+// ---------- Примеры результата в карточках ----------
+export function PhotoVis() {
+  return (
+    <div className="v-photo">
+      <img src="./img/after.webp" alt="Фото объекта после обработки в WINNI" />
+      <span className="v-tag r">ПОСЛЕ</span>
+      <div className="v-checks" aria-hidden="true">
+        {['Умное улучшение', 'Антизнак', 'Свой запрос'].map((t) => <span key={t}><Icon name="check" size={16} stroke={3} />{t}</span>)}
+      </div>
+    </div>
+  )
+}
+
+export function ReportVis() {
+  const plaques = [
+    ['Самая низкая цена', '13,2 млн ₽'],
+    ['Самая высокая цена', '15,1 млн ₽'],
+    ['Минимальная цена за м²', '241 тыс ₽'],
+    ['Больше всего просмотров', '1 240']
+  ]
+  return (
+    <div className="v-sheet v-report" aria-hidden="true">
+      <div className="v-row"><span className="v-cap">Конкурентный анализ</span><span className="v-cap">пример</span></div>
+      <b className="v-title">2-комн. квартира, 54 м², Профсоюзная ул.</b>
+      <div className="v-plaques">
+        {plaques.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}
+      </div>
+      <div className="v-comp">
+        <img src="./img/after.webp" alt="" />
+        <div><b>14,3 млн ₽ · 56 м²</b><span>Цена снижена на 300 тыс ₽ · 420 просмотров</span></div>
+      </div>
+    </div>
+  )
+}
+
+export function PresVis() {
+  return (
+    <div className="v-sheet v-pres" aria-hidden="true">
+      <img src="./img/after.webp" alt="" />
+      <div className="v-pres-txt">
+        <span className="v-cap">Презентация · пример</span>
+        <b className="v-title">2-комнатная квартира, 54 м²</b>
+        <span className="v-mut">Москва, Профсоюзная ул.</span>
+        <b className="v-price">14 300 000 ₽</b>
+        <span className="v-mut">7 этаж из 12 · кухня 11 м²</span>
+        <div className="v-agent"><span>ИС</span><div><b>Ирина Смирнова</b><em>+7 900 123-45-67</em></div></div>
+      </div>
+    </div>
+  )
+}
+
+export function PostVis() {
+  const ways = [['mic', 'Голосовое сообщение'], ['link', 'Ссылка на статью или новость'], ['pen', 'Текст с вашей идеей'], ['refresh', 'Случайный пост по новости рынка']]
+  return (
+    <div className="v-post" aria-hidden="true">
+      <b className="v-post-title">Из чего написать пост?</b>
+      {ways.map(([ic, t], i) => (
+        <span key={t} className={'v-way' + (i === 0 ? ' on' : '')}><Icon name={ic} size={18} />{t}</span>
+      ))}
+    </div>
+  )
+}
+
+export const MAIN = [
+  { vis: <PhotoVis />, title: 'Улучшение фото объекта', to: '/photo', text: 'Умное улучшение тёмных и неудачных снимков или правки по вашему описанию. Режим «Антизнак» удаляет водяные знаки, исходное фото остаётся у вас.' },
+  { vis: <ReportVis />, title: 'Конкурентный анализ', to: '/price', text: 'Укажите адрес и площадь квартиры или вставьте ссылку на объявление ЦИАН. Получите PDF для собственника и таблицу Excel для работы с объявлениями.' },
+  { vis: <PresVis />, title: 'Презентация объекта', to: '/pres', text: 'PDF по ссылке на объявление с ЦИАН или Авито либо из ваших фото и сведений об объекте, даже если объявления ещё нет на площадках.' },
+  { vis: <PostVis />, title: 'Пост для соцсетей', to: '/post', text: 'Посты для продвижения личного бренда. Если идей нет, WINNI напишет пост по актуальной новости мира недвижимости.' }
+]
+
+export const PORTRAITS = { vis: <img className="v-cover" src="./img/photosession-card.webp" alt="Личная AI-фотосессия: ваши фото и готовые AI-фото" />, title: 'Личная AI-фотосессия', to: '/portraits', text: 'Загрузите от 1 до 5 своих фотографий, выберите готовый сценарий или напишите собственный запрос. WINNI создаст изображения для работы, соцсетей и личного бренда.' }
+
+export const MORE = [
+  { icon: 'phone', title: 'AI-сторис', sub: 'Сторис объекта по описанию и фото или личные сторис по готовому посту', to: '/stories' },
+  { icon: 'film', title: 'Видео-сторис объекта', sub: 'Ваш шаблон, фон и музыка, данные объекта и лучшие фото', to: '/video' },
+  { icon: 'chat', title: 'AI-помощник: бизнес-тренер', sub: 'Разбор рабочих ситуаций, задачи и стратегия', to: '/coach' },
+  { icon: 'heart', title: 'AI-помощник: ментор', sub: 'Поддержка, мотивация и уверенность в работе', to: '/mentor' }
+]
+
+export const FACTS = [
+  'Президент AREA',
+  'Лучший агент бизнес-элитного рынка 2020 по версии Всероссийского жилищного конгресса',
+  'В недвижимости с 2003 года',
+  '№1 по количеству договоров на управление продажей объектов бизнес-элит класса в 2019–2021 годах'
+]
+
+export function Card({ f, onOpen, wide }) {
+  return (
+    <div className={'l-feat' + (wide ? ' l-wide' : '')}>
+      <div className="l-feat-vis">{f.vis}</div>
+      <div className="l-feat-txt">
+        <h3>{f.title}</h3>
+        <p>{f.text}</p>
+        <button className="btn btn-line l-try" onClick={() => onOpen(f.to)}>Попробовать бесплатно</button>
+      </div>
+    </div>
+  )
+}
+
+export function HeroVideo() {
+  const [play, setPlay] = useState(false)
+  if (play) {
+    return (
+      <div className="l-video">
+        <video src={HERO_VIDEO.src} poster={HERO_VIDEO.poster} controls autoPlay playsInline>
+          {HERO_VIDEO.vtt && <track kind="subtitles" srcLang="ru" label="Русский" src={HERO_VIDEO.vtt} default />}
+        </video>
+      </div>
+    )
+  }
+  return (
+    <button className="l-video" onClick={() => setPlay(true)} aria-label="Смотреть видео: как работает WINNI">
+      <img src={HERO_VIDEO.poster} alt="" />
+      <span className="l-video-label"><span className="l-play"><Icon name="play" size={20} /></span>Как работает WINNI</span>
+    </button>
+  )
+}
+
+
+// Плитки функций: короткие формулировки по текстам рабочего сайта
+export const TOOLS = [
+  { icon: 'camera', title: 'Улучшение фото объекта', short: 'Умное улучшение и правки по описанию', badge: 'Антизнак', to: '/photo' },
+  { icon: 'chart', title: 'Конкурентный анализ', short: 'По адресу и площади или ссылке ЦИАН', badge: 'PDF + Excel', to: '/price' },
+  { icon: 'slides', title: 'Презентация объекта', short: 'PDF по ссылке или из ваших материалов', badge: 'ЦИАН · Авито', to: '/pres' },
+  { icon: 'pen', title: 'Пост для соцсетей', short: 'Для продвижения личного бренда', badge: 'Голосом', to: '/post' },
+  { icon: 'user', title: 'Личная AI-фотосессия', short: 'Фото для работы, соцсетей и личного бренда', badge: '1–5 фото', to: '/portraits' },
+  { icon: 'phone', title: 'AI-сторис', short: 'Сторис объекта или личные сторис', badge: 'Объект и вы', to: '/stories' },
+  { icon: 'film', title: 'Видео-сторис объекта', short: 'Ваш шаблон, фон и музыка', badge: 'Видео', to: '/video' },
+  { icon: 'chat', title: 'AI-помощник', short: 'Бизнес-тренер и ментор в Telegram', badge: 'Telegram', to: '/coach' }
+]
+
+export function useLanding(onLogin, loggedIn) {
+  const start = () => (loggedIn ? go('/home') : onLogin(null))
+  const open = (to) => (loggedIn ? go(to) : onLogin('Войдите, чтобы открыть функцию.'))
+  return { start, open }
+}
+
+export function Plans({ year, setYear, onStart }) {
+  return (
+    <>
+      <div className="l-sec-head">
+        <div className="l-sec-title">
+          <h2 className="l-h2">Подписки WINNI</h2>
+          <p className="lp-lead"><b className="l-accent">{OFFER.title}</b> на первый месяц Стандарт или Про. Все функции доступны на любом тарифе, тарифы отличаются пакетом токенов.</p>
+        </div>
+        <div className="seg l-seg" role="group" aria-label="Период оплаты">
+          <button className={!year ? 'on' : ''} onClick={() => setYear(false)}>На месяц</button>
+          <button className={year ? 'on' : ''} onClick={() => setYear(true)}>На год −33%</button>
+        </div>
+      </div>
+      <div className="l-plans">
+        {PLANS.map((p) => (
+          <div key={p.id} className={'l-plan' + (p.best ? ' best' : '')}>
+            <div className="row-between"><h3>{p.name}</h3>{p.best && <span className="badge badge-gold">Рекомендуем</span>}</div>
+            <div className="l-price">
+              <b>{fmt(year ? Math.round(p.year / 12) : p.month)} ₽</b><span> в месяц</span>
+              <em>{year ? <><s>{fmt(p.month * 12)} ₽</s> {fmt(p.year)} ₽ за год</> : 'оплата помесячно'}</em>
+            </div>
+            <ul className="l-plan-list">
+              <li><b>{fmt(p.tokens)} токенов</b> в месяц</li>
+              {year && <li className="gift"><b>+{fmt(p.tokens)} токенов</b> в подарок за год</li>}
+              <li>Все функции WINNI</li>
+            </ul>
+            <button className={'btn btn-block ' + (p.best ? 'btn-gold' : 'btn-line')} onClick={onStart}>Попробовать бесплатно</button>
+          </div>
+        ))}
+      </div>
+      <div className="l-agency">
+        <div><b>Для агентств недвижимости</b><span>Командная подписка: общий пакет токенов для сотрудников и админ-режим для руководителя. Условия по запросу.</span></div>
+        <a className="btn btn-line" href={SUPPORT_URL} target="_blank" rel="noreferrer">Обсудить условия</a>
+      </div>
+    </>
+  )
+}
+
+export function Faq() {
+  return (
+    <div className="l-faq">
+      <div className="l-faq-side">
+        <h2 className="l-h2">Частые вопросы</h2>
+        <p className="lp-lead">Остались вопросы? Напишите нам в Telegram.</p>
+        <a className="btn btn-line" href={SUPPORT_URL} target="_blank" rel="noreferrer"><Icon name="send" size={20} />Написать в поддержку</a>
+      </div>
+      <div className="faq stack-s">
+        {LP_FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </div>
+  )
+}
+
+export function Founder() {
+  return (
+    <div className="l-founder">
+      <div className="l-founder-img"><img src="./img/founder.webp" alt="Николай Винидиктов, основатель WINNI" /></div>
+      <div className="l-founder-txt">
+        <div className="l-founder-name"><b>Николай Винидиктов</b><span>основатель WINNI</span></div>
+        <h2 className="l-h2">Создан профессионалами для&nbsp;профессионалов</h2>
+        <ul className="l-facts">{FACTS.map((f) => <li key={f}>{f}</li>)}</ul>
+        <p className="lp-lead">Его опыт и понимание рынка легли в основу WINNI.</p>
+      </div>
+    </div>
+  )
+}

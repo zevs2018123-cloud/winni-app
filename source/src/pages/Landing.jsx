@@ -1,129 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Icon, BeforeAfter } from '../ui.jsx'
-import { PLANS, LP_FAQ, BOT_URL, SUPPORT_URL, OFFER, START_OFFER, PROMO, HERO_VIDEO } from '../data.js'
+import { scrollTo, MAIN, PORTRAITS, MORE, FACTS, Card, HeroVideo } from './landing/common.jsx'
+import { PLANS, LP_FAQ, BOT_URL, SUPPORT_URL, OFFER, START_OFFER, PROMO } from '../data.js'
 import { fmt, go } from '../store.jsx'
-
-// Названия и формулировки функций взяты с app.winnibot.ru/web
-
-const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-
-// ---------- Примеры результата в карточках ----------
-function PhotoVis() {
-  return (
-    <div className="v-photo">
-      <img src="./img/after.webp" alt="Фото объекта после обработки в WINNI" />
-      <span className="v-tag r">ПОСЛЕ</span>
-      <div className="v-checks" aria-hidden="true">
-        {['Умное улучшение', 'Антизнак', 'Свой запрос'].map((t) => <span key={t}><Icon name="check" size={16} stroke={3} />{t}</span>)}
-      </div>
-    </div>
-  )
-}
-
-function ReportVis() {
-  const plaques = [
-    ['Самая низкая цена', '13,2 млн ₽'],
-    ['Самая высокая цена', '15,1 млн ₽'],
-    ['Минимальная цена за м²', '241 тыс ₽'],
-    ['Больше всего просмотров', '1 240']
-  ]
-  return (
-    <div className="v-sheet v-report" aria-hidden="true">
-      <div className="v-row"><span className="v-cap">Конкурентный анализ</span><span className="v-cap">пример</span></div>
-      <b className="v-title">2-комн. квартира, 54 м², Профсоюзная ул.</b>
-      <div className="v-plaques">
-        {plaques.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}
-      </div>
-      <div className="v-comp">
-        <img src="./img/after.webp" alt="" />
-        <div><b>14,3 млн ₽ · 56 м²</b><span>Цена снижена на 300 тыс ₽ · 420 просмотров</span></div>
-      </div>
-    </div>
-  )
-}
-
-function PresVis() {
-  return (
-    <div className="v-sheet v-pres" aria-hidden="true">
-      <img src="./img/after.webp" alt="" />
-      <div className="v-pres-txt">
-        <span className="v-cap">Презентация · пример</span>
-        <b className="v-title">2-комнатная квартира, 54 м²</b>
-        <span className="v-mut">Москва, Профсоюзная ул.</span>
-        <b className="v-price">14 300 000 ₽</b>
-        <span className="v-mut">7 этаж из 12 · кухня 11 м²</span>
-        <div className="v-agent"><span>ИС</span><div><b>Ирина Смирнова</b><em>+7 900 123-45-67</em></div></div>
-      </div>
-    </div>
-  )
-}
-
-function PostVis() {
-  const ways = [['mic', 'Голосовое сообщение'], ['link', 'Ссылка на статью или новость'], ['pen', 'Текст с вашей идеей'], ['refresh', 'Случайный пост по новости рынка']]
-  return (
-    <div className="v-post" aria-hidden="true">
-      <b className="v-post-title">Из чего написать пост?</b>
-      {ways.map(([ic, t], i) => (
-        <span key={t} className={'v-way' + (i === 0 ? ' on' : '')}><Icon name={ic} size={18} />{t}</span>
-      ))}
-    </div>
-  )
-}
-
-const MAIN = [
-  { vis: <PhotoVis />, title: 'Улучшение фото объекта', to: '/photo', text: 'Умное улучшение тёмных и неудачных снимков или правки по вашему описанию. Режим «Антизнак» удаляет водяные знаки, исходное фото остаётся у вас.' },
-  { vis: <ReportVis />, title: 'Конкурентный анализ', to: '/price', text: 'Укажите адрес и площадь квартиры или вставьте ссылку на объявление ЦИАН. Получите PDF для собственника и таблицу Excel для работы с объявлениями.' },
-  { vis: <PresVis />, title: 'Презентация объекта', to: '/pres', text: 'PDF по ссылке на объявление с ЦИАН или Авито либо из ваших фото и сведений об объекте, даже если объявления ещё нет на площадках.' },
-  { vis: <PostVis />, title: 'Пост для соцсетей', to: '/post', text: 'Посты для продвижения личного бренда. Если идей нет, WINNI напишет пост по актуальной новости мира недвижимости.' }
-]
-
-const PORTRAITS = { vis: <img className="v-cover" src="./img/photosession-card.webp" alt="Личная AI-фотосессия: ваши фото и готовые AI-фото" />, title: 'Личная AI-фотосессия', to: '/portraits', text: 'Загрузите от 1 до 5 своих фотографий, выберите готовый сценарий или напишите собственный запрос. WINNI создаст изображения для работы, соцсетей и личного бренда.' }
-
-const MORE = [
-  { icon: 'phone', title: 'AI-сторис', sub: 'Сторис объекта по описанию и фото или личные сторис по готовому посту', to: '/stories' },
-  { icon: 'film', title: 'Видео-сторис объекта', sub: 'Ваш шаблон, фон и музыка, данные объекта и лучшие фото', to: '/video' },
-  { icon: 'chat', title: 'AI-помощник: бизнес-тренер', sub: 'Разбор рабочих ситуаций, задачи и стратегия', to: '/coach' },
-  { icon: 'heart', title: 'AI-помощник: ментор', sub: 'Поддержка, мотивация и уверенность в работе', to: '/mentor' }
-]
-
-const FACTS = [
-  'Президент AREA',
-  'Лучший агент бизнес-элитного рынка 2020 по версии Всероссийского жилищного конгресса',
-  'В недвижимости с 2003 года',
-  '№1 по количеству договоров на управление продажей объектов бизнес-элит класса в 2019–2021 годах'
-]
-
-function Card({ f, onOpen, wide }) {
-  return (
-    <div className={'l-feat' + (wide ? ' l-wide' : '')}>
-      <div className="l-feat-vis">{f.vis}</div>
-      <div className="l-feat-txt">
-        <h3>{f.title}</h3>
-        <p>{f.text}</p>
-        <button className="btn btn-line l-try" onClick={() => onOpen(f.to)}>Попробовать бесплатно</button>
-      </div>
-    </div>
-  )
-}
-
-function HeroVideo() {
-  const [play, setPlay] = useState(false)
-  if (play) {
-    return (
-      <div className="l-video">
-        <video src={HERO_VIDEO.src} poster={HERO_VIDEO.poster} controls autoPlay playsInline>
-          {HERO_VIDEO.vtt && <track kind="subtitles" srcLang="ru" label="Русский" src={HERO_VIDEO.vtt} default />}
-        </video>
-      </div>
-    )
-  }
-  return (
-    <button className="l-video" onClick={() => setPlay(true)} aria-label="Смотреть видео: как работает WINNI">
-      <img src={HERO_VIDEO.poster} alt="" />
-      <span className="l-video-label"><span className="l-play"><Icon name="play" size={20} /></span>Как работает WINNI</span>
-    </button>
-  )
-}
 
 export default function Landing({ onLogin, query, loggedIn }) {
   const [year, setYear] = useState(true)
@@ -161,7 +40,7 @@ export default function Landing({ onLogin, query, loggedIn }) {
 
       <section className="l-wrap l-hero">
         <div className="l-hero-txt">
-          <h1 className="lp-h1">Профессиональный AI-сервис для&nbsp;риелторов</h1>
+          <h1 className="lp-h1">Профессиональный <span className="nw">AI-сервис</span> для&nbsp;риелторов</h1>
           <p className="lp-lead">Улучшение фото объекта, конкурентный анализ, презентации объекта и контент для личного бренда.</p>
           <div className="l-hero-cta">
             <button className="btn btn-gold btn-xl" onClick={start}>Попробовать бесплатно</button>
