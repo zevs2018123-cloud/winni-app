@@ -5,10 +5,12 @@ import S1 from './S1.jsx'
 import S2 from './S2.jsx'
 import S3 from './S3.jsx'
 import S4 from './S4.jsx'
+import Home2 from './Home2.jsx'
 
 // Переключатель вариантов стартовой страницы: только для просмотра и выбора, перед запуском убрать.
 // «Заново» возвращает демо в состояние нового пользователя сразу после регистрации.
 const VARIANTS = [
+  ['new', 'Новая', '', Home2],
   ['1', '1', 'Одна задача', S1],
   ['2', '2', 'Пример сразу', S2],
   ['3', '3', 'Маршрут', S3],
@@ -19,8 +21,8 @@ const VARIANTS = [
 export default function StartSwitch({ query }) {
   const { state, dispatch } = useStore()
   const known = (id) => VARIANTS.some(([x]) => x === id)
-  useEffect(() => { if (known(query?.s) && query.s !== state.startV) dispatch({ type: 'startV', value: query.s }) }, [query?.s])
-  const v = VARIANTS.find(([id]) => id === state.startV) || VARIANTS[0]
+  useEffect(() => { if (known(query?.s) && query.s !== state.startPick) dispatch({ type: 'startV', value: query.s }) }, [query?.s])
+  const v = VARIANTS.find(([id]) => id === (state.startPick || 'new')) || VARIANTS[0]
   const Page = v[3]
   return (
     <>

@@ -43,7 +43,7 @@ export function StoriesFlow() {
     setCards(out)
     dispatch({ type: 'addWork', work: { id: uid(), type: 'stories', title: `Сторис: ${files.length} шт.`, date: Date.now(), thumb: await thumbOf(out[0], 200), data: {} } })
   }
-  if (phase !== 'form' && !cards.length) return <Processing title="Делаем сторис" sub="Около минуты" ms={900} steps={['Разбираем описание', 'Расставляем фото', 'Оформляем картинки']} note={false} onDone={() => setPhase('result')} />
+  if (phase !== 'form' && !cards.length) return <Processing title="Делаем сторис" ms={900} steps={['Разбираем описание', 'Расставляем фото', 'Оформляем картинки']} note={false} onDone={() => setPhase('result')} />
   if (cards.length) return (
     <div>
       <FlowTop back="/home" />

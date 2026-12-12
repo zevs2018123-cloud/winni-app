@@ -12,10 +12,11 @@ const env = (t, a, b, c, d) => ss(a, b, t) * (1 - ss(c, d, t))
 const fmt = (n) => Math.round(n).toLocaleString('ru-RU')
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-function useLoopTime(period, ref, still) {
-  const [t, setT] = useState(reduced() ? still : 0)
+function useLoopTime(period, ref, still, play = true) {
+  const [t, setT] = useState(reduced() || !play ? still : 0)
   useEffect(() => {
     if (reduced()) return
+    if (!play) { setT(still); return }
     let raf = 0, vis = false, acc = 0, last = performance.now()
     const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; last = performance.now() }, { threshold: 0.15 })
     if (ref.current) io.observe(ref.current)
@@ -29,7 +30,7 @@ function useLoopTime(period, ref, still) {
     }
     raf = requestAnimationFrame(tick)
     return () => { cancelAnimationFrame(raf); io.disconnect() }
-  }, [period, ref])
+  }, [period, ref, play])
   return t
 }
 
@@ -43,17 +44,17 @@ const PRES_DATA = {
 const PRES_ORDER = ['mag', 'cine', 'acc', 'cls']
 const Cover = memo(function Cover({ id }) { return <div className="mo-pres-page"><Slides d={PRES_DATA} styleId={id} /></div> })
 
-export function PresMotion() {
+export function PresMotion({ play = true }) {
   const ref = useRef(null)
   const [i, setI] = useState(0)
   useEffect(() => {
-    if (reduced()) return
+    if (reduced() || !play) return
     let vis = false
     const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting }, { threshold: 0.15 })
     if (ref.current) io.observe(ref.current)
     const id = setInterval(() => { if (vis && !document.hidden) setI((x) => (x + 1) % PRES_ORDER.length) }, 2600)
     return () => { clearInterval(id); io.disconnect() }
-  }, [])
+  }, [play])
   return (
     <div className="mo mo-pres" ref={ref} aria-label="Пример: презентация объекта в четырёх стилях">
       {PRES_ORDER.map((id, k) => {
@@ -74,9 +75,9 @@ const PEOPLE = [
 ]
 const PS = 11
 
-export function PhotoMotion() {
+export function PhotoMotion({ play = true }) {
   const ref = useRef(null)
-  const T = useLoopTime(PS * 2, ref, 9.5)
+  const T = useLoopTime(PS * 2, ref, 9.5, play)
   const p = PEOPLE[Math.floor(T / PS) % 2]
   const t = T % PS
   const inA = ss(0.2, 0.9, t)
@@ -126,9 +127,9 @@ const VOICE = 'Напиши пост: сегодня закрыл десятую
 const POST = 'Десять сделок за месяц. Как я к этому пришёл\n\nГод назад я брал любой объект и тратил вечера на объявления. Сейчас работаю по трём правилам.\n\n1. Цену ставлю по конкурентному анализу с первого дня.\n2. Фото и описание готовлю так, будто продаю себе.\n3. Каждый показ заканчиваю понятным следующим шагом.\n\nИтог месяца: десять сделок и ни одного объекта, который висит.'
 const PT = 15
 
-export function PostMotion() {
+export function PostMotion({ play: on = true }) {
   const ref = useRef(null)
-  const t = useLoopTime(PT, ref, 12.5)
+  const t = useLoopTime(PT, ref, 12.5, on)
   const voiceIn = ss(0.2, 0.6, t)
   const play = ss(0.6, 2.6, t)
   const trans = ss(2.4, 2.9, t)
@@ -219,9 +220,9 @@ const CA_MAP = {
   river: 'M0 96 C20 92 34 99 52 95 S86 90 100 94'
 }
 
-export function PriceMotion() {
+export function PriceMotion({ play = true }) {
   const ref = useRef(null)
-  const t = useLoopTime(PA, ref, 10.5)
+  const t = useLoopTime(PA, ref, 10.5, play)
   const typed = Math.floor(PA_ADDR.length * ss(0.4, 2.0, t))
   const press = env(t, 2.1, 2.25, 2.35, 2.55)
   const mapIn = ss(2.3, 3.0, t)
@@ -293,9 +294,9 @@ function partial(pts, k) {
   return outp
 }
 
-export function DescMotion() {
+export function DescMotion({ play = true }) {
   const ref = useRef(null)
-  const t = useLoopTime(PD, ref, 12.8)
+  const t = useLoopTime(PD, ref, 12.8, play)
   const zoom = ss(0.5, 2.6, t)
   const pan = ss(6.2, 7.3, t)
   const c = { cx: 50, cy: 50, s: lerp(1.75, 1, zoom) * lerp(1, 0.8, pan), tx: -24 * pan, ty: 0 }

@@ -25,7 +25,7 @@ export default function HouseFlow({ query }) {
     const html = `<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:14pt">${text.split('\n').map((l) => `<p>${l.replace(/</g, '&lt;')}</p>`).join('')}</body></html>`
     downloadBlob(new Blob(['﻿' + html], { type: 'application/msword' }), 'winni-opisanie.doc')
   }
-  if (phase === 'work') return <Processing title="Изучаем дом и район" sub="Обычно пара минут" ms={1000} steps={['Нашли дом на карте', 'Смотрим, что рядом', 'Пишем описание']} note={false} onDone={() => setPhase('result')} />
+  if (phase === 'work') return <Processing title="Изучаем дом и район" ms={1000} steps={['Ищем дом на карте', 'Смотрим, что рядом', 'Пишем описание']} note={false} onDone={() => setPhase('result')} />
   if (phase === 'result') return (
     <div>
       <FlowTop back="/home" />

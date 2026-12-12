@@ -50,7 +50,7 @@ export default function PriceFlow({ query }) {
     dispatch({ type: 'addWork', work: { id: uid(), type: 'price', title: 'Оценка цены, ' + o.address.split(',').slice(1).join(',').trim(), date: Date.now(), data: o } })
   }
 
-  if (phase === 'work') return <Processing title="Сравниваем с соседями" sub="Обычно до 10 минут. Можно закрыть страницу." ms={1100} steps={['Нашли дом по адресу', 'Собираем похожие квартиры рядом', 'Считаем цены за метр', 'Готовим отчёт для собственника']} onDone={() => setPhase('result')} />
+  if (phase === 'work') return <Processing title="Сравниваем с соседями" sub="Можно закрыть страницу." ms={1100} steps={['Ищем дом по адресу', 'Собираем похожие квартиры рядом', 'Считаем цены за метр', 'Готовим отчёт для собственника']} onDone={() => setPhase('result')} />
   if (phase === 'result' && obj) return <PriceResult obj={obj} toast={toast} />
 
   const total = 4

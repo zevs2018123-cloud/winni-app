@@ -19,7 +19,7 @@ const initial = {
   watched: {},
   hints: {},
   contacts: { name: '', phone: '' },
-  startV: '1', // вариант стартовой страницы (демо)
+  startPick: 'new', // вариант стартовой страницы (демо)
   onb: {}
 }
 
@@ -44,7 +44,7 @@ function reducer(s, a) {
     case 'fresh': return freshUser(s)
     case 'userName': return { ...s, user: { ...s.user, name: a.name } }
     case 'onb': return { ...s, onb: { ...ONB0, ...s.onb, ...a.value } }
-    case 'startV': return { ...s, startV: a.value }
+    case 'startV': return { ...s, startPick: a.value }
     case 'trial': return { ...s, plan: { id: 'standard', until: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), autopay: true }, tokens: s.tokens + 250, onb: { ...ONB0, ...s.onb, trial: 'active' } }
     case 'logout': return { ...s, user: null }
     case 'reset': return { ...initial }

@@ -91,7 +91,7 @@ function App() {
   const page = PAGES[path] || PAGES['/home']
   const { C } = page
   return (
-    <Shell path={path} wide={page.wide}>
+    <Shell path={path} wide={page.wide} bleed={path === '/home' && (state.startPick || 'new') === 'new'}>
       <C query={query} key={path} {...(page.props || {})} />
       <Welcome />
       <Tour />

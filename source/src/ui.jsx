@@ -177,26 +177,31 @@ export function BeforeAfter({ before, after, start = 50, ratio = '4 / 3', hint =
 }
 
 // ---------- Экран ожидания ----------
-export function Processing({ title, sub, steps, ms = 1500, onDone, note = true }) {
+// Одна строка, которая по кругу меняет текст, пока идёт работа: без списка с галочками,
+// чтобы не было ощущения, что всё сделано и зависло на последнем шаге
+export function Cycler({ items, ms = 1700, className = '' }) {
   const [i, setI] = useState(0)
   useEffect(() => {
-    if (i >= steps.length) { const t = setTimeout(onDone, 500); return () => clearTimeout(t) }
-    const t = setTimeout(() => setI((x) => x + 1), ms)
+    if (items.length < 2) return
+    const t = setInterval(() => setI((x) => (x + 1) % items.length), ms)
+    return () => clearInterval(t)
+  }, [items.length, ms])
+  return <span className={'cycler ' + className} role="status" aria-live="polite"><span key={i} className="cycler-t">{items[i]}</span></span>
+}
+
+export function Processing({ title, sub, steps, ms = 1500, onDone, note = true }) {
+  useEffect(() => {
+    const t = setTimeout(() => onDone?.(), steps.length * ms + 500)
     return () => clearTimeout(t)
-  }, [i])
+  }, [])
   return (
     <div className="stack-l" style={{ alignItems: 'stretch' }}>
       <div className="stack center" style={{ alignItems: 'center', paddingTop: '1rem' }}>
         <div className="spinner" role="progressbar" aria-label="Идёт работа" />
         <h1>{title}</h1>
-        <p className="big muted">{sub}</p>
-      </div>
-      <div className="card steps-list">
-        {steps.map((s, k) => (
-          <div key={s} className={'s' + (k < i ? ' done' : k === i ? ' now' : '')}>
-            <span className="dot">{k < i && <Icon name="check" size={16} stroke={3} />}</span>{s}
-          </div>
-        ))}
+        {sub && <p className="big muted">{sub}</p>}
+        <Cycler items={steps} ms={Math.max(1200, ms)} className="big" />
+        <span className="shimmer" aria-hidden="true" />
       </div>
       {note && <div className="card card-cream big">Можно закрыть эту страницу. Готовое пришлём в Telegram и сохраним в «Мои работы».</div>}
     </div>

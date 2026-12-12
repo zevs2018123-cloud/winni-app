@@ -1,12 +1,12 @@
 /* WINNI — простая и крупная тема для риелторов */
 :root {
   --scale: 1;
-  --bg: #0A0C11;
-  --bg-2: #171B25;
-  --card: #11141C;
-  --card-hi: #161A24;
-  --line: rgba(255, 255, 255, .08);
-  --line-2: rgba(255, 255, 255, .17);
+  --bg: #0B0F17;
+  --bg-2: #141B28;
+  --card: #121826;
+  --card-hi: #182031;
+  --line: rgba(196, 208, 230, .09);
+  --line-2: rgba(196, 208, 230, .18);
   --text: #F2F3F6;
   --muted: #A4AAB7;
   --soft: #C9CDD6;
@@ -30,8 +30,8 @@
   --radius: 20px;
   --radius-s: 14px;
   --shadow: 0 18px 44px rgba(0, 0, 0, .38);
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-h: "Manrope", "Inter", system-ui, sans-serif;
+  --font: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-h: "Geologica", "Golos Text", system-ui, sans-serif;
   --bottom-nav: 76px;
   color-scheme: dark;
 }
@@ -573,3 +573,45 @@ video::cue { font-size: 1.15em; line-height: 1.35; background: rgba(0, 0, 0, .78
 .check-step.done b { color: var(--muted); text-decoration: line-through; }
 .check-step.next .num { border-color: var(--gold); color: var(--gold-ink); animation: pulse 2.2s infinite; }
 select option { background: #11141C; }
+
+/* бегущая строка ожидания */
+.cycler { display: inline-grid; min-height: 1.6em; overflow: hidden; color: var(--soft); font-weight: 600; }
+.cycler-t { grid-area: 1 / 1; animation: cyclerIn .45s cubic-bezier(.2, .7, .2, 1); }
+@keyframes cyclerIn { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
+.shimmer { display: block; width: min(320px, 80%); height: 4px; border-radius: 4px; background: linear-gradient(90deg, rgba(226, 191, 120, .1) 0%, var(--gold) 50%, rgba(226, 191, 120, .1) 100%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .cycler-t, .shimmer { animation: none; } }
+
+/* ---------- Шапка кабинета в стиле лендинга ---------- */
+.ap-top { position: sticky; top: 0; z-index: 30; background: rgba(11, 15, 23, .82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+.ap-top-in { max-width: 1380px; margin: 0 auto; display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem; min-height: 4rem; }
+.ap-logo { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; color: var(--text); }
+.ap-logo img { width: 2rem; height: 2rem; }
+.ap-logo span { font: 700 1.15rem var(--font-h); letter-spacing: .06em; }
+.ap-nav { display: none; }
+.ap-right { margin-left: auto; display: flex; align-items: center; gap: .5rem; }
+.ap-status { display: none; align-items: center; gap: .5rem; padding: .45rem .85rem; border-radius: 99px; border: 1px solid var(--line-2); color: var(--soft); text-decoration: none; font-weight: 600; font-size: .92rem; white-space: nowrap; }
+.ap-status:hover { border-color: var(--gold-ring); color: var(--text); }
+.ap-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgba(226, 191, 120, .2); }
+.ap-dot.ok { background: var(--green); box-shadow: 0 0 0 3px rgba(91, 196, 137, .2); }
+.ap-cta { display: none; align-items: center; min-height: 2.6rem; padding: .4rem 1rem; border-radius: 12px; background: var(--gold-grad); color: var(--on-gold); font-weight: 700; font-size: .95rem; text-decoration: none; white-space: nowrap; }
+.ap-help { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.6rem; padding: .35rem .8rem; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: var(--text); font: 600 .95rem var(--font); cursor: pointer; }
+.ap-help:hover { border-color: var(--gold-ring); }
+.main.bleed { max-width: none; padding: 0 0 calc(var(--bottom-nav) + 1rem); }
+.bottomnav a { font-family: var(--font); }
+@media (min-width: 640px) { .ap-status { display: inline-flex; } }
+@media (min-width: 900px) {
+  .ap-top-in { padding: .6rem 2rem; gap: 1.4rem; }
+  .ap-nav { display: flex; gap: .2rem; }
+  .ap-nav a { padding: .55rem .8rem; white-space: nowrap; border-radius: 10px; color: var(--soft); text-decoration: none; font-weight: 500; font-size: 1rem; }
+  .ap-nav a:hover { color: var(--text); background: rgba(255, 255, 255, .04); }
+  .ap-nav a.on { color: var(--text); box-shadow: inset 0 -2px 0 var(--gold); border-radius: 10px 10px 0 0; }
+  .ap-cta { display: inline-flex; }
+  .main.bleed { padding-bottom: 2rem; }
+}
+@media (min-width: 900px) and (max-width: 1399px) { .ap-status { display: none; } }
+@media (min-width: 900px) and (max-width: 1179px) {
+  .ap-top-in { gap: .8rem; padding-left: 1.2rem; padding-right: 1.2rem; }
+  .ap-nav a { padding: .5rem .55rem; font-size: .95rem; }
+  .ap-help span { display: none; }
+}

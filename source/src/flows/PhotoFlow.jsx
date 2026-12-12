@@ -115,13 +115,13 @@ export default function PhotoFlow({ query }) {
   )
 
   if (step === 'work') return (
-    <Processing title="Улучшаем ваши фото" sub={`Обычно это 1–2 минуты. Фото: ${files.length}.`} ms={1100}
-      steps={['Фото загружены', mode === 'mark' ? 'Убираем надписи' : mode === 'sky' ? 'Меняем небо' : mode === 'lawn' ? 'Освежаем газон' : 'Убираем лишние вещи', 'Выравниваем свет и цвета', 'Сохраняем готовые фото']}
+    <Processing title="Улучшаем ваши фото" sub={`Фото: ${files.length}`} ms={1100}
+      steps={['Смотрим ваши фото', mode === 'mark' ? 'Убираем надписи' : mode === 'sky' ? 'Меняем небо' : mode === 'lawn' ? 'Освежаем газон' : 'Убираем лишние вещи', 'Выравниваем свет и цвета', 'Сохраняем готовые фото']}
       onDone={() => { setCur(0); setStep('result') }} />
   )
 
   const r = results[cur] || results[0]
-  if (!r) return <Processing title="Почти готово" sub="Сохраняем фото" steps={['Сохраняем']} ms={800} onDone={() => {}} note={false} />
+  if (!r) return <Processing title="Почти готово" steps={['Сохраняем фото', 'Проверяем результат']} ms={800} onDone={() => {}} note={false} />
   return (
     <div>
       <FlowTop back="/home" />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore, uid } from '../../store.jsx'
-import { Icon, BeforeAfter, Modal, DemoNote, useToast } from '../../ui.jsx'
+import { Icon, BeforeAfter, Modal, DemoNote, useToast, Cycler } from '../../ui.jsx'
 import { VideoPlayer, VideoModal } from '../Learn.jsx'
 import { LESSONS } from '../../data.js'
 import { FnIcon } from '../landing/fnIcons.jsx'
@@ -52,24 +52,16 @@ export function FileButton({ children, className = 'st-btn st-btn-gold', onFile 
   )
 }
 
-const PHOTO_STEPS = ['Выравниваю свет', 'Убираю лишнее', 'Проверяю цвета']
-const PRICE_STEPS = ['Ищу похожие квартиры рядом', 'Сравниваю цены и площадь', 'Собираю отчёт']
+const PHOTO_STEPS = ['Выравниваю свет', 'Убираю лишнее', 'Проверяю цвета', 'Подтягиваю резкость', 'Сохраняю результат']
+const PRICE_STEPS = ['Ищу похожие квартиры рядом', 'Сравниваю цены и площадь', 'Смотрю, что чаще открывают', 'Собираю отчёт']
 
-// Экран работы: фото под золотой линией и строки того, что делает WINNI
-export function Working({ img, steps, done }) {
-  const [i, setI] = useState(0)
-  useEffect(() => {
-    if (i >= steps.length) return
-    const t = setTimeout(() => setI((x) => x + 1), 900)
-    return () => clearTimeout(t)
-  }, [i])
-  useEffect(() => { if (i >= steps.length) done?.() }, [i])
+// Экран работы: фото под золотой линией и одна строка, которая меняется по кругу
+export function Working({ img, steps, done, ms = 1500 }) {
+  useEffect(() => { const t = setTimeout(() => done?.(), Math.max(2600, steps.length * 900)); return () => clearTimeout(t) }, [])
   return (
-    <div className="st-working" role="status" aria-live="polite">
+    <div className="st-working">
       {img && <div className="st-scan"><img src={img} alt="" /><i /></div>}
-      <ul className="st-wsteps">
-        {steps.map((s, k) => <li key={s} className={k < i ? 'done' : k === i ? 'now' : ''}><span>{k < i ? <Icon name="check" size={14} stroke={3} /> : null}</span>{s}</li>)}
-      </ul>
+      <div className="st-wline"><span className="st-spin" aria-hidden="true" /><Cycler items={steps} ms={ms} /></div>
     </div>
   )
 }

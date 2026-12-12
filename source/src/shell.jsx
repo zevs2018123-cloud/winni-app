@@ -15,52 +15,38 @@ function navOn(path, to) {
   return path.startsWith(to)
 }
 
-export function Shell({ path, children, wide }) {
+const TOP_NAV = [...NAV.slice(0, 3), { to: '/learn', icon: 'lesson', label: 'Обучение', tour: 'nav-learn' }, NAV[3]]
+
+// Шапка кабинета в стиле лендинга: логотип, разделы, статус подписки, помощь.
+// На телефоне разделы уходят в нижнее меню.
+export function Shell({ path, children, wide, bleed }) {
   const { state } = useStore()
   const [help, setHelp] = useState(false)
+  const free = state.plan.id === 'none'
   return (
     <div className="app">
-      <div className="layout">
-        <aside className="sidebar" aria-label="Меню">
-          <a className="brand" href="#/home"><img src="./img/logo.png" alt="" /><span>WINNI</span></a>
-          <nav className="sidenav">
-            {NAV.map((n) => (
-              <a key={n.to} href={'#' + n.to} className={navOn(path, n.to) ? 'on' : ''} data-tour={n.tour} aria-current={navOn(path, n.to) ? 'page' : undefined}>
-                <Icon name={n.icon} size={26} />{n.label}
-              </a>
+      <header className="ap-top">
+        <div className="ap-top-in">
+          <a className="ap-logo" href="#/home"><img src="./img/logo.png" alt="" /><span>WINNI</span></a>
+          <nav className="ap-nav" aria-label="Разделы">
+            {TOP_NAV.map((n) => (
+              <a key={n.to} href={'#' + n.to} className={navOn(path, n.to) ? 'on' : ''} data-tour={n.tour} aria-current={navOn(path, n.to) ? 'page' : undefined}>{n.label}</a>
             ))}
-            <a href="#/learn" className={path.startsWith('/learn') ? 'on' : ''} data-tour="nav-learn"><Icon name="lesson" size={26} />Видеоуроки</a>
           </nav>
-          {state.plan.id === 'none' ? (
-          <div className="side-card" data-tour="side-balance">
-            <span className="muted">Бесплатный старт</span>
-            <b style={{ fontSize: '1.05rem' }}>Улучшение фото: {state.gifts.photo}</b>
-            <b style={{ fontSize: '1.05rem' }}>Конкурентный анализ: {state.gifts.price}</b>
-            <a href="#/home" style={{ color: 'var(--gold-ink)', fontWeight: 700 }}>Месяц Стандарта за 1 ₽</a>
+          <div className="ap-right">
+            {free
+              ? <a className="ap-status" href="#/home?to=gift" data-tour="side-balance"><span className="ap-dot" />Бесплатно: {state.gifts.photo} фото · {state.gifts.price} анализа</a>
+              : <a className="ap-status" href="#/cabinet?tab=balance" data-tour="side-balance"><span className="ap-dot ok" />{tokensWord(state.tokens)}</a>}
+            {free && <a className="ap-cta" href="#/home?to=gift">Подписка за 1 ₽</a>}
+            <button className="ap-help" onClick={() => setHelp(true)} data-tour="help"><Icon name="help" size={20} /><span>Помощь</span></button>
           </div>
-          ) : (
-          <div className="side-card" data-tour="side-balance">
-            <span className="muted">Баланс</span>
-            <b style={{ fontFamily: 'var(--font-h)', fontSize: '1.5rem' }}>{tokensWord(state.tokens)}</b>
-            <span className="muted" style={{ fontSize: '.95rem' }}>Хватит на {Math.floor(state.tokens / 8)} фото</span>
-            <a href="#/cabinet?tab=topup" style={{ color: 'var(--gold-ink)', fontWeight: 700 }}>Пополнить</a>
-          </div>
-          )}
-          <button className="btn btn-gold" onClick={() => setHelp(true)} data-tour="help"><Icon name="help" />Помощь</button>
-          <p className="muted" style={{ fontSize: '.9rem', marginTop: 'auto' }}>Ответит живой человек, обычно за 10 минут</p>
-        </aside>
-        <div>
-          <header className="topbar">
-            <a className="brand" href="#/home"><img src="./img/logo.png" alt="" /><span>WINNI</span></a>
-            <button className="topbtn" onClick={() => setHelp(true)} data-tour="help"><Icon name="help" size={22} />Помощь</button>
-          </header>
-          <main className={'main' + (wide ? ' wide' : '')} id="main">{children}</main>
         </div>
-      </div>
+      </header>
+      <main className={'main' + (wide ? ' wide' : '') + (bleed ? ' bleed' : '')} id="main">{children}</main>
       <nav className="bottomnav" aria-label="Главное меню">
         {NAV.map((n) => (
           <a key={n.to} href={'#' + n.to} className={navOn(path, n.to) ? 'on' : ''} data-tour={n.tour} aria-current={navOn(path, n.to) ? 'page' : undefined}>
-            <Icon name={n.icon} size={27} />{n.label}
+            <Icon name={n.icon} size={26} />{n.label}
           </a>
         ))}
       </nav>
@@ -161,7 +147,7 @@ export function LoginModal({ onClose, reason }) {
 // ---------- Приветствие и экскурсия ----------
 export function Welcome() {
   const { state, dispatch } = useStore()
-  if (state.tour !== 'new' || state.startV !== 'old') return null
+  if (state.tour !== 'new' || state.startPick !== 'old') return null
   const skip = () => dispatch({ type: 'tour', value: 'done' })
   return (
     <Modal title="Здравствуйте!" onClose={skip}>

@@ -30,7 +30,7 @@ export default function PostFlow({ query }) {
     dispatch({ type: 'addWork', work: { id: uid(), type: 'post', title: 'Пост: ' + topic.trim().slice(0, 40), date: Date.now(), data: { text: t } } })
   }
 
-  if (phase === 'work') return <Processing title="Пишем пост" sub="Около минуты" ms={900} steps={['Поняли тему', 'Подбираем живые примеры', 'Пишем простым языком']} note={false} onDone={() => setPhase('result')} />
+  if (phase === 'work') return <Processing title="Пишем пост" ms={900} steps={['Разбираем тему', 'Подбираем живые примеры', 'Пишем простым языком']} note={false} onDone={() => setPhase('result')} />
 
   if (phase === 'result') return (
     <div>
