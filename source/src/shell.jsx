@@ -31,12 +31,21 @@ export function Shell({ path, children, wide }) {
             ))}
             <a href="#/learn" className={path.startsWith('/learn') ? 'on' : ''} data-tour="nav-learn"><Icon name="lesson" size={26} />Видеоуроки</a>
           </nav>
+          {state.plan.id === 'none' ? (
+          <div className="side-card" data-tour="side-balance">
+            <span className="muted">Бесплатный старт</span>
+            <b style={{ fontSize: '1.05rem' }}>Улучшение фото: {state.gifts.photo}</b>
+            <b style={{ fontSize: '1.05rem' }}>Конкурентный анализ: {state.gifts.price}</b>
+            <a href="#/home" style={{ color: 'var(--gold-ink)', fontWeight: 700 }}>Месяц Стандарта за 1 ₽</a>
+          </div>
+          ) : (
           <div className="side-card" data-tour="side-balance">
             <span className="muted">Баланс</span>
             <b style={{ fontFamily: 'var(--font-h)', fontSize: '1.5rem' }}>{tokensWord(state.tokens)}</b>
             <span className="muted" style={{ fontSize: '.95rem' }}>Хватит на {Math.floor(state.tokens / 8)} фото</span>
             <a href="#/cabinet?tab=topup" style={{ color: 'var(--gold-ink)', fontWeight: 700 }}>Пополнить</a>
           </div>
+          )}
           <button className="btn btn-gold" onClick={() => setHelp(true)} data-tour="help"><Icon name="help" />Помощь</button>
           <p className="muted" style={{ fontSize: '.9rem', marginTop: 'auto' }}>Ответит живой человек, обычно за 10 минут</p>
         </aside>
@@ -94,14 +103,13 @@ export function LoginModal({ onClose, reason }) {
   const [step, setStep] = useState('choose')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
-  const [name, setName] = useState('')
   const [err, setErr] = useState('')
   const finish = (method) => {
-    dispatch({ type: 'login', name: name.trim() || 'Коллега', method })
+    dispatch({ type: 'login', method })
     onClose?.(); go('/home')
   }
   return (
-    <Modal title={step === 'name' ? 'Как к вам обращаться?' : 'Вход и регистрация'} onClose={onClose}>
+    <Modal title="Вход и регистрация" onClose={onClose}>
       {step === 'choose' && (
         <div className="stack">
           {reason && <div className="card card-cream">{reason}</div>}
@@ -129,12 +137,12 @@ export function LoginModal({ onClose, reason }) {
             <span className="soft">Откройте камеру телефона и наведите на QR-код. Код покажем здесь в рабочей версии.</span>
           </div>
           <div className="demo-note"><Icon name="info" size={20} />Демо-версия: вход подтверждается сразу.</div>
-          <button className="btn btn-gold btn-xl" onClick={() => setStep('name')}>Я подтвердил вход</button>
+          <button className="btn btn-gold btn-xl" onClick={() => finish('telegram')}>Я подтвердил вход</button>
           <button className="btn btn-ghost" onClick={() => setStep('choose')}>Назад</button>
         </div>
       )}
       {step === 'code' && (
-        <form className="stack" onSubmit={(e) => { e.preventDefault(); if (code.replace(/\D/g, '').length < 4) { setErr('Введите код из письма'); return } setErr(''); setStep('name') }}>
+        <form className="stack" onSubmit={(e) => { e.preventDefault(); if (code.replace(/\D/g, '').length < 4) { setErr('Введите код из письма'); return } setErr(''); finish('email') }}>
           <p className="big">Отправили код на <b>{email}</b>. Письмо приходит за минуту. Проверьте и папку «Спам».</p>
           <div className="field">
             <label htmlFor="code">Код из письма</label>
@@ -146,16 +154,6 @@ export function LoginModal({ onClose, reason }) {
           <button className="btn btn-ghost" type="button" onClick={() => setStep('choose')}>Изменить почту</button>
         </form>
       )}
-      {step === 'name' && (
-        <form className="stack" onSubmit={(e) => { e.preventDefault(); finish(email ? 'email' : 'telegram') }}>
-          <div className="field">
-            <label htmlFor="nm">Ваше имя</label>
-            <input id="nm" className="input input-xl" autoComplete="given-name" placeholder="Например, Ирина" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-            <span className="hint">Имя появится в ваших презентациях. Его можно поменять потом.</span>
-          </div>
-          <button className="btn btn-gold btn-xl" type="submit">Продолжить</button>
-        </form>
-      )}
     </Modal>
   )
 }
@@ -163,10 +161,10 @@ export function LoginModal({ onClose, reason }) {
 // ---------- Приветствие и экскурсия ----------
 export function Welcome() {
   const { state, dispatch } = useStore()
-  if (state.tour !== 'new') return null
+  if (state.tour !== 'new' || state.startV !== 'old') return null
   const skip = () => dispatch({ type: 'tour', value: 'done' })
   return (
-    <Modal title={`Здравствуйте, ${state.user?.name || 'коллега'}!`} onClose={skip}>
+    <Modal title="Здравствуйте!" onClose={skip}>
       <div className="stack">
         <p className="big">Я WINNI, ваш помощник. Делаю рутину: фото, оценку цены, презентации и посты.</p>
         <div className="card card-cream row" style={{ alignItems: 'flex-start' }}>

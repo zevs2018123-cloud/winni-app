@@ -30,11 +30,11 @@ export default function Cabinet({ query }) {
       <h1>Кабинет</h1>
 
       <section className="card stack-s">
-        <div className="row-between"><div><span className="stepline">Ваша визитка</span><h2>{state.contacts.name || state.user?.name}</h2></div><button className="btn btn-ghost" onClick={() => setEdit(!edit)}>{edit ? 'Свернуть' : 'Изменить'}</button></div>
+        <div className="row-between"><div><span className="stepline">Ваша визитка</span><h2>{state.contacts.name || state.user?.name || 'Имя пока не указано'}</h2></div><button className="btn btn-ghost" onClick={() => setEdit(!edit)}>{edit ? 'Свернуть' : 'Изменить'}</button></div>
         {!edit && <p className="soft big">{[state.contacts.agency, state.contacts.phone, state.contacts.tg].filter(Boolean).join(' · ') || 'Добавьте телефон и агентство.'}</p>}
         {!edit && <p className="muted">Эти данные сами подставятся в презентации и рекламные картинки.</p>}
         {edit && (
-          <form className="stack-s" onSubmit={(e) => { e.preventDefault(); dispatch({ type: 'contacts', value: c }); dispatch({ type: 'login', name: c.name, method: state.user.method }); setEdit(false); toast('Сохранено') }}>
+          <form className="stack-s" onSubmit={(e) => { e.preventDefault(); dispatch({ type: 'contacts', value: c }); dispatch({ type: 'userName', name: c.name }); setEdit(false); toast('Сохранено') }}>
             <div className="field"><label htmlFor="cn">Имя и фамилия</label><input id="cn" className="input" value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} autoComplete="name" /></div>
             <div className="field"><label htmlFor="ca">Агентство <span className="muted">(необязательно)</span></label><input id="ca" className="input" value={c.agency || ''} onChange={(e) => setC({ ...c, agency: e.target.value })} placeholder="АН «Дом»" autoComplete="organization" /></div>
             <div className="field"><label htmlFor="cp">Телефон для клиентов</label><input id="cp" className="input" type="tel" inputMode="tel" placeholder="+7 900 000-00-00" value={c.phone} onChange={(e) => setC({ ...c, phone: e.target.value })} autoComplete="tel" /></div>
@@ -60,12 +60,20 @@ export default function Cabinet({ query }) {
         </details>
       </section>
 
+      {state.plan.id === 'none' ? (
+      <section className="card card-cream stack-s">
+        <b className="big">Подписки пока нет</b>
+        <p className="big">Сейчас работает бесплатный старт: {timesWord(state.gifts.photo)} улучшить фото и {timesWord(state.gifts.price)} сделать конкурентный анализ. За просмотр видео о WINNI первый месяц тарифа Стандарт стоит 1 ₽.</p>
+        <a className="btn btn-dark" style={{ alignSelf: 'flex-start' }} href="#/home">Как получить месяц за 1 ₽</a>
+      </section>
+      ) : (
       <section className="card card-cream stack-s">
         <b className="big">Тариф «{plan.name}» до {until}</b>
         {state.plan.autopay
           ? <><p className="big">{until} спишем {fmt(plan.month)} ₽ и продлим ещё на месяц.</p><button className="btn btn-ghost" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={() => setAutopayOff(true)}>Отключить автопродление</button></>
           : <><p className="big">Автопродление выключено. Тариф доработает до {until}.</p><button className="btn btn-dark" style={{ alignSelf: 'flex-start' }} onClick={() => { dispatch({ type: 'plan', plan: { autopay: true } }); toast('Автопродление включено') }}>Включить снова</button></>}
       </section>
+      )}
 
       <section className="stack" id="plans">
         <h2>Сменить тариф</h2>

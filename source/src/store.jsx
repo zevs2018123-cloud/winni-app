@@ -18,8 +18,17 @@ const initial = {
   scale: 1,
   watched: {},
   hints: {},
-  contacts: { name: '', phone: '' }
+  contacts: { name: '', phone: '' },
+  startV: '1', // вариант стартовой страницы (демо)
+  onb: {}
 }
+
+// Состояние нового пользователя сразу после регистрации: бесплатный старт, подписки ещё нет
+const ONB0 = { task: null, photo: false, price: false, video: false, trial: 'locked', seen: false, chat: null }
+export const freshUser = (s, user) => ({
+  ...s, user: user || s.user, plan: { id: 'none', until: null, autopay: false }, tokens: 0, gifts: { photo: 3, price: 3 },
+  works: [], watched: {}, hints: {}, tour: 'new', onb: { ...ONB0, k: Date.now() }
+})
 
 function load() {
   try {
@@ -31,7 +40,12 @@ function load() {
 
 function reducer(s, a) {
   switch (a.type) {
-    case 'login': return { ...s, user: { name: a.name || 'Коллега', method: a.method }, contacts: { ...s.contacts, name: s.contacts.name || a.name || '' } }
+    case 'login': return freshUser(s, { name: '', method: a.method })
+    case 'fresh': return freshUser(s)
+    case 'userName': return { ...s, user: { ...s.user, name: a.name } }
+    case 'onb': return { ...s, onb: { ...ONB0, ...s.onb, ...a.value } }
+    case 'startV': return { ...s, startV: a.value }
+    case 'trial': return { ...s, plan: { id: 'standard', until: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), autopay: true }, tokens: s.tokens + 250, onb: { ...ONB0, ...s.onb, trial: 'active' } }
     case 'logout': return { ...s, user: null }
     case 'reset': return { ...initial }
     case 'spend': return { ...s, tokens: s.tokens - (a.tokens || 0), gifts: a.gift ? { ...s.gifts, [a.gift]: Math.max(0, s.gifts[a.gift] - (a.giftCount || 1)) } : s.gifts }

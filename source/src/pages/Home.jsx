@@ -3,7 +3,7 @@ import { Icon, Promo } from '../ui.jsx'
 import { SERVICES, LESSONS } from '../data.js'
 import { WorkRow } from './Works.jsx'
 
-function greet() {
+export function greet() {
   const h = new Date().getHours()
   if (h < 5) return 'Доброй ночи'
   if (h < 12) return 'Доброе утро'
@@ -57,7 +57,7 @@ export default function Home() {
   return (
     <div className="stack-l">
       <div className="stack-s">
-        <h1>{greet()}, {state.user?.name}!</h1>
+        <h1>{greet()}!</h1>
         <p className="big muted">Что сделаем сегодня?</p>
       </div>
 

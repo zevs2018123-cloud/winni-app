@@ -30,11 +30,12 @@ import './landing-variants.css'
 import './landing-v.css'
 import './landing-v2.css'
 import './styles.css'
+import './start.css'
 import { StoreProvider, useStore, useRoute, go } from './store.jsx'
 import { ToastProvider } from './ui.jsx'
 import { Shell, LoginModal, Welcome, Tour } from './shell.jsx'
 import Landing from './pages/landing/Switch.jsx'
-import Home from './pages/Home.jsx'
+import StartSwitch from './pages/start/Switch.jsx'
 import Services from './pages/Services.jsx'
 import Works from './pages/Works.jsx'
 import Cabinet from './pages/Cabinet.jsx'
@@ -48,7 +49,7 @@ import HouseFlow from './flows/HouseFlow.jsx'
 import { StoriesFlow, AdFlow, VideoFlow, PortraitsFlow } from './flows/Creative.jsx'
 
 const PAGES = {
-  '/home': { C: Home, wide: true },
+  '/home': { C: StartSwitch, wide: true },
   '/services': { C: Services },
   '/works': { C: Works, wide: true },
   '/cabinet': { C: Cabinet },
