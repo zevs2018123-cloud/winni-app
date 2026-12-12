@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../ui.jsx'
 import { BOT_URL, SUPPORT_URL, OFFER, START_OFFER, PROMO } from '../../data.js'
-import { nb, scrollTo, MAIN, PORTRAITS, MORE, WHY, DESC, DescVis, ReportVis, PresVis, PostVis, HeroVideo, useLanding, Plans, Faq, Founder, PHOTO_MODES, ModeChips, PhotoSlider, PhoneVideo, lessonFor, useLessonModal, MobileMenu } from './common.jsx'
+import { nb, scrollTo, MORE, WHY, DescVis, ReportVis, PresVis, PostVis, HeroVideo, useLanding, Plans, Faq, Founder, PhotoSlider, PhoneVideo, lessonFor, useLessonModal, MobileMenu } from './common.jsx'
+import { PresMotion, PhotoMotion, PostMotion } from './motion.jsx'
 import { FnIcon } from './fnIcons.jsx'
 import HeroCity from './HeroCity.jsx'
 
@@ -13,9 +14,9 @@ const NAV = [['Возможности', 'can'], ['Как работает', 'vid
 const ACTIONS = [
   {
     id: 'photo', icon: 'camera', label: 'Улучшение фото', to: '/photo', cta: 'Улучшить фото', attach: true,
-    ph: 'Что поправить на фото', hint: 'Загрузите фото и выберите режим или опишите своими словами, что поправить.',
-    examples: ['Уберите вещи с дивана и пола', 'Сделайте комнату светлее'],
-    files: [[null, 'Фото объекта после обработки'], [null, 'Исходное фото остаётся у вас']]
+    ph: 'Что поправить на фото', hint: 'Загрузите фото объекта, своё или собственника, и напишите, что поправить. Можно ничего не писать.',
+    examples: ['Сделайте комнату светлее', 'Уберите водяной знак', 'Замените небо на ясное'],
+    files: [[null, 'Фото, на котором объект выглядит лучше'], [null, 'Исходное фото остаётся у вас']]
   },
   {
     id: 'price', icon: 'chart', label: 'Конкурентный анализ', to: '/price', cta: 'Сделать анализ',
@@ -43,6 +44,30 @@ const ACTIONS = [
   }
 ]
 
+// Примеры до/после для улучшения фото (сделаны в Google Flow)
+const PHOTO_EX = [
+  { id: 'room', title: 'Тёмная комната', before: './img/flow/room-before.webp', after: './img/flow/room-after.webp' },
+  { id: 'mark', title: 'Водяной знак', before: './img/flow/kitchen-before.webp', after: './img/flow/kitchen-after.webp' },
+  { id: 'sky', title: 'Пасмурное небо', before: './img/flow/facade-before.webp', after: './img/flow/facade-after.webp' }
+]
+function ExChips({ ex, setEx }) {
+  return (
+    <div className="vd-ex-chips" role="group" aria-label="Пример обработки">
+      {PHOTO_EX.map((m) => <button key={m.id} className={m.id === ex.id ? 'on' : ''} aria-pressed={m.id === ex.id} onClick={() => setEx(m.id)}>{m.title}</button>)}
+    </div>
+  )
+}
+
+// Тексты функций для блока «Возможности»
+const FEATURES = [
+  { to: '/photo', title: 'Улучшение фото объекта', text: 'Неудачные снимки, ваши или собственника, WINNI превратит в фото, которые продают. Осветлит тёмную комнату, уберёт водяной знак, почистит фон и сделает небо ясным. Объект в объявлении выглядит так, как он того стоит.' },
+  { to: '/price', title: 'Конкурентный анализ', text: 'WINNI соберёт похожие квартиры рядом с вашим объектом и сравнит их по площади и цене. В отчёте видно, где дешевле, где дороже и что смотрят чаще всего. С таким PDF проще обсуждать цену с собственником, а таблица Excel поможет в работе с объявлениями.', vis: <ReportVis /> },
+  { to: '/house', title: 'Описание объекта', text: 'WINNI соберёт профессиональное описание по адресу: дом, район, транспорт, школы, магазины и парки рядом. Текст без воды и лишних эмоций, в спокойном деловом тоне. Пригодится в объявлении, в разговоре с собственником и на показе покупателю.', vis: <DescVis /> },
+  { to: '/portraits', title: 'Личная AI-фотосессия', text: 'Загрузите от 1 до 5 обычных фото с телефона, и WINNI сделает из них деловые портреты. Для аватарки, сторис, визитки и презентаций. Без фотографа и студии.', vis: <PhotoMotion /> },
+  { to: '/pres', title: 'Презентация объекта', text: 'Красивый PDF по ссылке на ЦИАН или Авито или из ваших фото, даже если объявления ещё нет. Несколько вариантов оформления под объект и клиента. Отправьте собственнику или покупателю, и объект с первого взгляда выглядит профессионально.', vis: <PresMotion /> },
+  { to: '/post', title: 'Пост для соцсетей', text: 'Наговорите голосовое о своём дне, сделке или мысли о рынке, и WINNI превратит его в готовый пост для Telegram или Instagram. Можно прислать ссылку на статью или идею текстом. Если идей нет, WINNI напишет пост по свежей новости рынка.', vis: <PostMotion /> }
+]
+
 // Набирает примеры в подсказке поля, пока поле пустое и не в фокусе
 function useTyping(list, on) {
   const [text, setText] = useState('')
@@ -68,9 +93,9 @@ function useTyping(list, on) {
   return text
 }
 
-function Output({ a, mode, setMode, onLesson }) {
+function Output({ a, ex, onLesson }) {
   const l = lessonFor(a.to, a.label)
-  if (a.id === 'photo') return <div className="vd-vis vd-vis-photo"><PhotoSlider mode={mode} ratio="16 / 10" /></div>
+  if (a.id === 'photo') return <div className="vd-vis vd-vis-photo"><PhotoSlider mode={ex} ratio="16 / 10" /></div>
   const doc = a.id === 'price' ? <ReportVis /> : a.id === 'desc' ? <DescVis /> : a.id === 'pres' ? <PresVis /> : <PostVis />
   return (
     <div className={'vd-vis' + (l ? '' : ' vd-vis-solo')}>
@@ -86,15 +111,15 @@ export default function V2({ onLogin, loggedIn }) {
   const [act, setAct] = useState(0)
   const [text, setText] = useState('')
   const [focus, setFocus] = useState(false)
-  const [modeId, setModeId] = useState('custom')
+  const [exId, setExId] = useState('room')
   const [openLesson, lessonModal] = useLessonModal()
   const input = useRef(null)
   const heroRef = useRef(null)
   const a = ACTIONS[act]
-  const mode = PHOTO_MODES.find((m) => m.id === modeId)
+  const ex = PHOTO_EX.find((m) => m.id === exId)
   const typed = useTyping(a.examples, !focus && !text)
   const lesson = lessonFor(a.to, a.label)
-  const rows = [MAIN[0], MAIN[1], DESC, PORTRAITS, MAIN[2], MAIN[3]]
+  const rows = FEATURES
   const pick = (i) => { setAct(i); setText('') }
   const submit = (e) => { e.preventDefault(); open(a.to) }
 
@@ -162,10 +187,10 @@ export default function V2({ onLogin, loggedIn }) {
                     <li key={t}>{ext ? <span className="vd-ext">{ext}</span> : <span className="vd-ext vd-ext-ico"><Icon name="check" size={16} stroke={2.6} /></span>}{t}</li>
                   ))}
                 </ul>
-                {a.id === 'photo' && <ModeChips mode={mode} setMode={setModeId} className="vd-modes" />}
+                {a.id === 'photo' && <ExChips ex={ex} setEx={setExId} />}
                 {lesson && <button className="vd-link" onClick={() => openLesson(lesson)}><Icon name="play" size={14} />Смотреть, как это работает</button>}
               </div>
-              <Output a={a} mode={mode} setMode={setModeId} onLesson={openLesson} />
+              <Output a={a} ex={ex} onLesson={openLesson} />
             </div>
           </div>
         </div>
@@ -179,9 +204,10 @@ export default function V2({ onLogin, loggedIn }) {
             <p className="vd-cap">Николай Винидиктов, основатель WINNI</p>
           </div>
           <div className="vd-coupon">
+            <span className="vd-promo">Промо</span>
             <h2>{OFFER.title}</h2>
-            <p>Бонус за просмотр видео</p>
-            <div className="vd-coupon-price"><s>399 ₽</s><b>1 ₽</b><span>первый месяц тарифа Стандарт</span></div>
+            <p>Посмотрите видео о WINNI и подключите первый месяц тарифа Стандарт за 1 ₽. Все функции и 250 токенов на месяц.</p>
+            <div className="vd-coupon-price"><s>399 ₽</s><b>1 ₽</b><span>за первый месяц Стандарта</span></div>
             <button className="vd-btn vd-btn-gold vd-btn-xl" onClick={start}>Попробовать бесплатно</button>
           </div>
         </div>
@@ -216,7 +242,9 @@ export default function V2({ onLogin, loggedIn }) {
                     {l && <button className="vd-link" onClick={() => openLesson(l)}><Icon name="play" size={14} />Смотреть, как работает</button>}
                   </div>
                 </div>
-                <div className="vd-row-vis">{f.vis}</div>
+                {f.to === '/photo'
+                  ? <div className="vd-row-vis vd-row-vis-free"><div className="vd-row-photo"><PhotoSlider mode={ex} ratio="4 / 3" /><ExChips ex={ex} setEx={setExId} /></div></div>
+                  : <div className="vd-row-vis">{f.vis}</div>}
               </article>
             )
           })}

@@ -57,7 +57,8 @@ const P = {
   bolt: <path d="M13 3 4 14h7l-1 7 9-11h-7z" />,
   shield: <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" />,
   upload: <path d="M12 16V5M7 10l5-5 5 5M5 20h14" />,
-  lock: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>
+  lock: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
+  eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>
 }
 
 export function Icon({ name, size = 24, stroke = 2.2, className, style, label }) {
