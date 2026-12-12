@@ -74,6 +74,21 @@ export function PostVis() {
   )
 }
 
+// Описание объекта («Дом и инфраструктура» в кабинете рабочего сайта). Данные в примере условные
+export function DescVis() {
+  const rows = [['Дом', 'Кирпичный, 12 этажей'], ['Метро', 'Профсоюзная, 650 м'], ['Школы и сады', '2 школы и 3 детских сада рядом'], ['Магазины и парки', 'Супермаркет во дворе, парк в 400 м']]
+  return (
+    <div className="v-sheet v-desc" aria-hidden="true">
+      <div className="v-row"><span className="v-cap">Описание объекта</span><span className="v-cap">пример</span></div>
+      <b className="v-title">Москва, Профсоюзная ул.</b>
+      <div className="v-desc-list">{rows.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
+      <div className="v-desc-text"><span className="v-cap">Текст для объявления</span><i /><i /><i style={{ width: '64%' }} /></div>
+    </div>
+  )
+}
+
+export const DESC = { vis: <DescVis />, title: 'Описание объекта', to: '/house', text: 'Укажите адрес дома. WINNI соберёт подтверждённые сведения о доме и окружении: транспорт, школы, магазины, парки. Текст подойдёт для объявления и презентации.' }
+
 export const MAIN = [
   { vis: <PhotoVis />, title: 'Улучшение фото объекта', to: '/photo', text: 'Умное улучшение тёмных и неудачных снимков или правки по вашему описанию. Режим «Антизнак» удаляет водяные знаки, исходное фото остаётся у вас.' },
   { vis: <ReportVis />, title: 'Конкурентный анализ', to: '/price', text: 'Укажите адрес и площадь квартиры или вставьте ссылку на объявление ЦИАН. Получите PDF для собственника и таблицу Excel для работы с объявлениями.' },

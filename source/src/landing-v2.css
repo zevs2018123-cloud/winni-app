@@ -49,8 +49,9 @@
 .vd .mm-btn { border-radius: 10px; }
 
 /* первый экран */
-.vd-hero { max-width: 1200px; margin: 0 auto; padding: 2.6rem 1.1rem 0; display: flex; flex-direction: column; gap: 1.1rem; }
-.vd-hero > * { min-width: 0; }
+.vd-hero { max-width: 1200px; margin: 0 auto; padding: 11.5rem 1.1rem 0; }
+.vd-hero-txt { display: flex; flex-direction: column; gap: 1.1rem; }
+.vd-hero-txt > * { min-width: 0; }
 .vd-h1 { margin: 0; font-weight: 700; font-size: clamp(1.8rem, 8.2vw, 2.15rem); line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
 .vd-lead { margin: 0; max-width: 36rem; color: var(--soft); font-size: 1.08rem; line-height: 1.55; }
 .vd-cta { display: flex; flex-direction: column; gap: .6rem; margin-top: .3rem; }
@@ -58,8 +59,7 @@
 .vd-note svg { color: var(--green); flex: none; }
 
 /* строка задач */
-.vd-stage { position: relative; max-width: 1200px; margin: 0 auto; padding: 2.2rem 1.1rem 0; isolation: isolate; }
-.vd-plan { position: absolute; z-index: -1; left: 50%; top: -3.5rem; width: 1500px; max-width: none; transform: translateX(-50%); color: var(--plan); -webkit-mask-image: radial-gradient(62% 72% at 50% 48%, #000 40%, transparent 78%); mask-image: radial-gradient(62% 72% at 50% 48%, #000 40%, transparent 78%); pointer-events: none; }
+.vd-stage { max-width: 1200px; margin: 0 auto; padding: 2.2rem 1.1rem 0; }
 .vd-bench { animation: vdin .6s .1s ease both; }
 @keyframes vdin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .vd-tabs { position: relative; z-index: 1; display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin-bottom: -1px; padding-top: 2px; }
@@ -169,10 +169,10 @@
   .vd-sec { padding-top: 6rem; }
   .vd-last { padding-bottom: 6rem; }
   .vd-h2 { font-size: 2.5rem; }
-  .vd-hero { align-items: center; text-align: center; padding-top: 3.6rem; gap: 1.2rem; }
-  .vd-h1 { font-size: 3.7rem; max-width: 24ch; }
-  .vd-lead { font-size: 1.15rem; }
-  .vd-cta { justify-content: center; }
+  .vd-hero { padding-top: 4.4rem; min-height: 31rem; }
+  .vd-hero-txt { max-width: 36rem; gap: 1.25rem; }
+  .vd-h1 { font-size: 4rem; max-width: 11ch; }
+  .vd-lead { font-size: 1.15rem; max-width: 30rem; }
   .vd-stage { padding-top: 2.6rem; max-width: 1140px; }
   .vd-panel { padding: 1.3rem; }
   .vd-box { padding: .5rem; }
@@ -191,3 +191,47 @@
   .vd-more-list { grid-template-columns: 1fr 1fr; column-gap: 2.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .vd-bench, .vd-out { animation: none; } }
+
+/* первый экран: анимация района за заголовком */
+.vd-first { position: relative; isolation: isolate; overflow: hidden; }
+.vd-city { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; display: block; -webkit-mask-image: linear-gradient(#000 70%, transparent 98%); mask-image: linear-gradient(#000 70%, transparent 98%); }
+.vd-veil { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
+  linear-gradient(rgba(11, 15, 23, .5), rgba(11, 15, 23, 0) 7rem),
+  linear-gradient(rgba(11, 15, 23, 0) 9rem, rgba(11, 15, 23, .84) 15rem); }
+@media (min-width: 960px) {
+  .vd-veil { background:
+    linear-gradient(90deg, rgba(11, 15, 23, .94) 0%, rgba(11, 15, 23, .82) 34%, rgba(11, 15, 23, .18) 56%, rgba(11, 15, 23, 0) 66%),
+    linear-gradient(rgba(11, 15, 23, .45), rgba(11, 15, 23, 0) 7rem); }
+}
+.vd-stage { position: relative; z-index: 1; padding-bottom: 3rem; }
+.vd-first + .vd-sec { padding-top: 2rem; }
+
+/* заголовок появляется по словам вместе с районом */
+.vd-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.vd-w > span { display: inline-block; animation: vdword .9s cubic-bezier(.2, .7, .15, 1) both; }
+.vd-w:nth-child(2) > span { animation-delay: .12s; }
+.vd-w:nth-child(3) > span { animation-delay: .24s; }
+@keyframes vdword { from { transform: translateY(104%); } to { transform: none; } }
+.vd-lead, .vd-cta, .vd-note { animation: vdin .7s .45s ease both; }
+.vd-bench { animation-delay: .6s; }
+
+/* значки функций */
+.vd-tabs button svg { flex: none; }
+.vd-box-ico svg { display: block; }
+.vd-row-ico { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 12px; background: var(--cream); color: var(--gold); }
+.vd-more-list svg { color: var(--gold); }
+.vd-vis-solo .v-sheet, .vd-vis-solo .v-post { left: 8%; right: 8%; }
+
+/* пример описания объекта */
+.v-desc { padding: 1em 1.2em; display: flex; flex-direction: column; }
+.v-desc .v-row { display: flex; justify-content: space-between; }
+.v-desc-list { display: grid; gap: .35em; margin-top: .8em; }
+.v-desc-list div { display: grid; grid-template-columns: 8.5em 1fr; gap: .6em; padding: .45em .6em; border-radius: 8px; background: #F4F1EA; }
+.v-desc-list span { color: #6B7280; }
+.v-desc-list b { color: #12141A; font-weight: 600; }
+.v-desc-text { display: grid; gap: .45em; margin-top: .9em; }
+.v-desc-text i { display: block; height: .55em; border-radius: 4px; background: #E6E1D6; }
+
+@media (prefers-reduced-motion: reduce) { .vd-w > span, .vd-lead, .vd-cta, .vd-note { animation: none; } }
+
+.vd-row-vis:has(> .v-cover) { aspect-ratio: 900 / 422; align-self: center; }
