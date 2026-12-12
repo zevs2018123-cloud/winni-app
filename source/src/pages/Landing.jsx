@@ -120,7 +120,7 @@ export default function Landing({ onLogin, query, loggedIn }) {
         <div className="l-sec-head">
           <div className="l-sec-title">
             <h2 className="l-h2">Подписки WINNI</h2>
-            <p className="lp-lead"><b className="gold-text">{OFFER.title}</b> на первый месяц Стандарт или Про. Все функции доступны на любом тарифе, тарифы отличаются пакетом токенов.</p>
+            <p className="lp-lead"><b className="gold-text">{OFFER.title}</b> на первый месяц Стандарта за просмотр видео. Все функции доступны на любом тарифе, тарифы отличаются пакетом токенов.</p>
           </div>
           <div className="seg l-seg" role="group" aria-label="Период оплаты">
             <button className={!year ? 'on' : ''} onClick={() => setYear(false)}>На месяц</button>

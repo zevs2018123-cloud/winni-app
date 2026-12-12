@@ -90,6 +90,37 @@ export const MORE = [
   { icon: 'heart', title: 'AI-помощник: ментор', sub: 'Поддержка, мотивация и уверенность в работе', to: '/mentor' }
 ]
 
+// Тексты рабочего сайта: «Почему выбирают WINNI» (пункт про скорость не берём)
+export const WHY = [
+  { icon: 'bolt', title: 'Инновационность', text: 'Искусственный интеллект анализирует рынок и создаёт уникальный контент, который помогает выделиться среди конкурентов.' },
+  { icon: 'wallet', title: 'Доступность', text: 'Ежемесячная, годовая или бесплатная подписка. Выбирайте формат, удобный для вас.' },
+  { icon: 'grid', title: 'Многозадачность', text: 'AI-ассистент решает сразу несколько задач, от маркетинга до аналитики.' }
+]
+
+// Тексты рабочего сайта: «WINNI для агентств недвижимости»
+export const AGENCY = {
+  lead: 'Для агентств недвижимости WINNI подключается в формате командной подписки. Доступ ко всему функционалу предоставляется в рамках токенового пакета тарифа для всех подключённых сотрудников.',
+  admin: ['Добавлять и удалять участников в рамках купленных мест', 'Отслеживать результаты работы', 'Контролировать срок действия подписки'],
+  integration: ['Доработка функционала бота с учётом задач и процессов агентства', 'Дополнительные AI-связки и инструменты: обучающие модули, базы знаний, интеграции с CRM-системами']
+}
+
+// Скриншоты отзывов с рабочего сайта. Ссылки временные: перед запуском положить файлы в public/img/reviews
+export const REVIEWS = ['review-1-9sv6zO6x', 'review-2-DtxjgfFT', 'review-3-CZ2egUpS', 'review-4-j4spzfPU', 'review-5-BLWIe6gZ', 'review-6-DW8-NoNG'].map((f) => 'https://app.winnibot.ru/assets/assets/' + f + '.jpg')
+
+export function ReviewCard({ src, n }) {
+  const [state, setState] = useState('wait')
+  useEffect(() => {
+    const t = setTimeout(() => setState((s) => (s === 'wait' ? 'bad' : s)), 4000)
+    return () => clearTimeout(t)
+  }, [])
+  return (
+    <figure className="rv-card">
+      {state !== 'bad' && <img src={src} alt={'Отзыв клиента WINNI ' + n} onLoad={() => setState('ok')} onError={() => setState('bad')} />}
+      {state === 'bad' && <span className="rv-ph"><Icon name="chat" size={26} />Отзыв клиента {n}<em>скриншот с рабочего сайта</em></span>}
+    </figure>
+  )
+}
+
 export const FACTS = [
   'Президент AREA',
   'Лучший агент бизнес-элитного рынка 2020 по версии Всероссийского жилищного конгресса',
@@ -154,7 +185,7 @@ export function Plans({ year, setYear, onStart }) {
       <div className="l-sec-head">
         <div className="l-sec-title">
           <h2 className="l-h2">Подписки WINNI</h2>
-          <p className="lp-lead"><b className="l-accent">{OFFER.title}</b> на первый месяц Стандарт или Про. Все функции доступны на любом тарифе, тарифы отличаются пакетом токенов.</p>
+          <p className="lp-lead"><b className="l-accent">{OFFER.title}</b> на первый месяц Стандарта за просмотр видео. Все функции доступны на любом тарифе, тарифы отличаются пакетом токенов.</p>
         </div>
         <div className="seg l-seg" role="group" aria-label="Период оплаты">
           <button className={!year ? 'on' : ''} onClick={() => setYear(false)}>На месяц</button>
