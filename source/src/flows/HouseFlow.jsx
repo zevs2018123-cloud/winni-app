@@ -8,7 +8,8 @@ export default function HouseFlow({ query }) {
   const { state, dispatch } = useStore()
   const spend = useSpend()
   const toast = useToast()
-  const [addr, setAddr] = useState(() => (state.objects || []).find((o) => o.id === state.activeObject)?.address || '')
+  const ao = (state.objects || []).find((o) => o.id === state.activeObject)
+  const [addr, setAddr] = useState(() => ao?.address || '')
   const [phase, setPhase] = useState('form')
   const [text, setText] = useState('')
   const [err, setErr] = useState('')
@@ -20,7 +21,7 @@ export default function HouseFlow({ query }) {
     if (!q.enough) { setNoTokens(q.tokens); return }
     setErr(''); spend(q)
     const t = houseText(addr.trim()); setText(t); setPhase('work')
-    dispatch({ type: 'addWork', work: { id: uid(), type: 'house', objectId: state.activeObject || ensureObject(state, dispatch, addr.trim()), title: 'Описание объекта: ' + addr.trim(), date: Date.now(), data: { text: t } } })
+    dispatch({ type: 'addWork', work: { id: uid(), type: 'house', objectId: (ao && ao.address === addr.trim() ? ao.id : null) || ensureObject(state, dispatch, addr.trim()), title: 'Описание объекта: ' + addr.trim(), date: Date.now(), data: { text: t } } })
   }
   const word = () => {
     const html = `<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:14pt">${text.split('\n').map((l) => `<p>${l.replace(/</g, '&lt;')}</p>`).join('')}</body></html>`
@@ -41,7 +42,7 @@ export default function HouseFlow({ query }) {
   )
   return (
     <div>
-      <FlowTop back="/services" title="Описание дома и района" sub="Введите адрес, и WINNI напишет, что есть рядом: школы, магазины, транспорт, парки." />
+      <FlowTop back="/services" title="Описание объекта" sub="Введите адрес. WINNI опишет дом и то, что рядом: транспорт, школы, магазины, парки." />
       <div className="stack-l">
         <div className="field"><label htmlFor="ha">Полный адрес</label><input id="ha" className="input input-xl" value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Город, улица, дом" /><span className="hint">Например: Москва, ул. Лесная, 12</span></div>
         {err && <p className="error-text big" role="alert">{err}</p>}

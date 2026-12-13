@@ -233,25 +233,28 @@ export function analyze({ address, area, floor, price }) {
     const fl = Math.max(1, Math.round(floor + (r() - 0.5) * 8))
     const ppm = base * (0.87 + r() * 0.26) * (fl === 1 ? 0.93 : 1)
     const p = Math.round((a * ppm) / 10000) * 10000
-    return { address: `${STREETS[Math.floor(r() * STREETS.length)]}, ${1 + Math.floor(r() * 40)}`, area: a, floor: fl, price: p, ppm: Math.round(p / a) }
+    const views = 40 + Math.floor(r() * 520)
+    const drop = r() < 0.22 ? Math.round((1 + r() * 5) * 10) / 10 : 0
+    return { address: `${STREETS[Math.floor(r() * STREETS.length)]}, ${1 + Math.floor(r() * 40)}`, area: a, floor: fl, price: p, ppm: Math.round(p / a), views, drop }
   })
   // похожесть: ближе по площади — выше
   comps.sort((x, y) => Math.abs(x.area - area) - Math.abs(y.area - area))
-  const prices = comps.map((c) => c.price).sort((a, b) => a - b)
-  const median = prices[Math.floor(prices.length / 2)]
-  const min = prices[0], max = prices[prices.length - 1]
-  const rec = [Math.round(median * 0.985 / 1e5) * 1e5, Math.round(median * 1.02 / 1e5) * 1e5]
-  const diff = price ? Math.round((price / median - 1) * 100) : null
-  let verdict = 'none'
-  if (diff != null) verdict = diff > 3 ? 'high' : diff < -3 ? 'low' : 'ok'
-  return { comps, median, min, max, rec, diff, verdict, count: n, radius: 1 }
+  const byPrice = [...comps].sort((a, b) => a.price - b.price)
+  const byPpm = [...comps].sort((a, b) => a.ppm - b.ppm)
+  const median = byPrice[Math.floor(n / 2)].price
+  const ppmMedian = byPpm[Math.floor(n / 2)].ppm
+  const cheapest = byPrice[0], priciest = byPrice[n - 1]
+  const viewed = [...comps].sort((a, b) => b.views - a.views)[0]
+  const drops = comps.filter((c) => c.drop).length
+  const below = price ? comps.filter((c) => c.price < price).length : null
+  return { comps, median, ppmMedian, min: cheapest.price, max: priciest.price, ppmMin: byPpm[0].ppm, ppmMax: byPpm[n - 1].ppm, cheapest, priciest, viewed, drops, below, count: n, radius: 1 }
 }
 
 export function csvOf(res, obj) {
-  const rows = [['Адрес', 'Площадь, м²', 'Этаж', 'Цена, ₽', 'Цена за м², ₽']]
-  res.comps.forEach((c) => rows.push([c.address, String(c.area).replace('.', ','), c.floor, c.price, c.ppm]))
+  const rows = [['Адрес', 'Площадь, м²', 'Этаж', 'Цена, ₽', 'Цена за м², ₽', 'Просмотры', 'Снижение цены, %']]
+  res.comps.forEach((c) => rows.push([c.address, String(c.area).replace('.', ','), c.floor, c.price, c.ppm, c.views, c.drop ? String(c.drop).replace('.', ',') : '']))
   rows.push([]); rows.push(['Ваш объект', obj.address, obj.area, obj.floor, obj.price || ''])
-  return '﻿' + rows.map((r) => r.join(';')).join('\n')
+  return '\ufeff' + rows.map((r) => r.join(';')).join('\n')
 }
 
 // ---------- Тексты (демо) ----------

@@ -4,8 +4,8 @@ import { SERVICES } from './data.js'
 const KEY = 'winni_demo_v1'
 
 const SAMPLE_WORKS = [
-  { id: 'w-sample-1', type: 'photo', title: 'Фото гостиной', date: Date.now() - 864e5, data: { before: './img/before.webp', after: './img/after.webp', mode: 'smart' }, thumb: './img/after.webp' },
-  { id: 'w-sample-2', type: 'price', title: 'Оценка цены, ул. Лесная, 12', date: Date.now() - 2 * 864e5, data: { city: 'Москва', address: 'Москва, ул. Лесная, 12', area: 54, floor: 5, price: 14900000 } }
+  { id: 'w-sample-1', type: 'photo', title: 'Улучшение фото: гостиная', date: Date.now() - 864e5, data: { before: './img/before.webp', after: './img/after.webp', mode: 'smart' }, thumb: './img/after.webp' },
+  { id: 'w-sample-2', type: 'price', title: 'Конкурентный анализ, ул. Лесная, 12', date: Date.now() - 2 * 864e5, data: { city: 'Москва', address: 'Москва, ул. Лесная, 12', area: 54, floor: 5, price: 14900000 } }
 ]
 
 const initial = {
@@ -124,10 +124,10 @@ export const mln = (n) => `${(n / 1e6).toLocaleString('ru-RU', { maximumFraction
 // На сколько дел хватит баланса
 export function deeds(tokens) {
   return [
-    { label: 'Улучшить фото', n: Math.floor(tokens / 8) },
-    { label: 'Оценить цену', n: Math.floor(tokens / 16) },
-    { label: 'Презентация под ключ', n: Math.floor(tokens / 55) },
-    { label: 'Написать пост', n: Math.floor(tokens / 3) }
+    { label: 'Улучшение фото', n: Math.floor(tokens / 8) },
+    { label: 'Конкурентный анализ', n: Math.floor(tokens / 16) },
+    { label: 'Презентация объекта', n: Math.floor(tokens / 55) },
+    { label: 'Пост для соцсетей', n: Math.floor(tokens / 3) }
   ]
 }
 export const timesWord = (n) => `${fmt(n)} ${plural(n, 'раз', 'раза', 'раз')}`

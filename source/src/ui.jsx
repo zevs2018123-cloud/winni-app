@@ -114,13 +114,20 @@ export function Modal({ title, onClose, children, wide }) {
 }
 
 // ---------- Шапка внутри функции: назад + шаги ----------
-export function FlowTop({ back = '/home', onBack, step, total, title, sub, lesson }) {
+export function FlowTop({ back = '/home', onBack, step, total, title, sub }) {
+  const { state, dispatch } = useStore()
+  const obj = (state.objects || []).find((o) => o.id === state.activeObject)
   return (
     <div className="flowtop">
       <div className="row-between">
         {onBack ? <button className="back" onClick={onBack}><Icon name="left" />Назад</button> : <a className="back" href={'#' + back}><Icon name="left" />Назад</a>}
-        {lesson && <a className="btn-ghost row" href={'#/learn?play=' + lesson} style={{ textDecoration: 'none', fontWeight: 700, gap: '.4rem' }}><Icon name="lesson" size={22} />Видео 1 мин</a>}
       </div>
+      {obj && (title || total) && (
+        <div className="objchip" role="note">
+          <Icon name="home2" size={18} /><span className="grow">Сохраним в объект: <b>{obj.address}</b></span>
+          <button type="button" onClick={() => dispatch({ type: 'activeObject', id: null })} aria-label="Не сохранять в объект">Без объекта</button>
+        </div>
+      )}
       {total > 1 && (
         <div className="stack-s">
           <span className="stepline">Шаг {step} из {total}</span>
@@ -135,20 +142,32 @@ export function FlowTop({ back = '/home', onBack, step, total, title, sub, lesso
 
 // ---------- Цена перед запуском ----------
 export function CostLine({ q }) {
-  if (q.tokens === 0 && q.gift) return <p className="cost"><b>Бесплатно</b>, это подарок. Осталось подарков: {q.giftLeft - q.giftCount}.</p>
+  const { state } = useStore()
+  if (q.tokens === 0 && q.gift) return <p className="cost"><b>Бесплатно.</b> Осталось бесплатных: {q.giftLeft - q.giftCount}.</p>
   if (q.tokens === 0) return <p className="cost"><b>Бесплатно</b></p>
+  if (state.plan.id === 'none') return <p className="cost"><b>Открывается с подпиской.</b> Первый месяц тарифа Стандарт стоит 1 ₽.</p>
   if (!q.enough) return <p className="cost error-text">Нужно {tokensWord(q.tokens)}, а на балансе {tokensWord(q.left + q.tokens)}.</p>
   return <p className="cost">Спишется <b>{tokensWord(q.tokens)}</b>{q.gift ? ` (${q.giftCount} бесплатно)` : ''}. Останется {tokensWord(q.left)}.</p>
 }
 
-// ---------- Не хватает токенов ----------
+// ---------- Не хватает токенов или нет подписки ----------
 export function NoTokens({ need, onClose }) {
   const { state } = useStore()
+  if (state.plan.id === 'none') return (
+    <Modal title="Нужна подписка" onClose={onClose}>
+      <div className="stack">
+        <p className="big">Эта функция работает с тарифом Стандарт. Посмотрите видео о WINNI, и первый месяц будет стоить 1 ₽: все функции и 250 токенов.</p>
+        <p className="soft">Всё, что вы заполнили на этой странице, сохранится.</p>
+        <a className="btn btn-gold btn-xl" href="#/home?to=gift" onClick={onClose}>Получить месяц за 1 ₽</a>
+        <button className="btn btn-line" onClick={onClose}>Не сейчас</button>
+      </div>
+    </Modal>
+  )
   return (
     <Modal title="Не хватает токенов" onClose={onClose}>
       <div className="stack">
         <p className="big">Для запуска нужно {tokensWord(need)}, а на балансе {tokensWord(state.tokens)}.</p>
-        <p className="soft">Ваши данные на этой странице сохранятся. Пополните баланс и вернитесь.</p>
+        <p className="soft">Всё, что вы заполнили на этой странице, сохранится. Пополните баланс и вернитесь.</p>
         <a className="btn btn-gold btn-xl" href="#/cabinet?tab=topup" onClick={onClose}>Докупить токены</a>
         <a className="btn btn-line" href="#/cabinet?tab=plans" onClick={onClose}>Выбрать тариф побольше</a>
       </div>
@@ -237,7 +256,7 @@ export function DemoNote({ children }) {
 }
 
 // ---------- Выбор файлов ----------
-export function PhotoPicker({ files, setFiles, max = 10, title = 'Загрузите фото квартиры', single, sample }) {
+export function PhotoPicker({ files, setFiles, max = 10, title = 'Загрузите фото объекта', single, sample }) {
   const inputRef = useRef(null)
   const camRef = useRef(null)
   const [over, setOver] = useState(false)

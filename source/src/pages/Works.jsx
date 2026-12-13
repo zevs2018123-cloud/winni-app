@@ -9,9 +9,9 @@ const TYPES = {
   post: { label: 'Пост для соцсетей', icon: 'pen', route: '/post' },
   house: { label: 'Описание объекта', icon: 'home2', route: '/house' },
   stories: { label: 'Сторис объекта', icon: 'phone', route: '/stories' },
-  ad: { label: 'Рекламная картинка', icon: 'image', route: '/ad' },
+  ad: { label: 'Рекламный креатив', icon: 'image', route: '/ad' },
   video: { label: 'Видео-сторис', icon: 'film', route: '/video' },
-  portraits: { label: 'Деловые фото', icon: 'user', route: '/portraits' }
+  portraits: { label: 'Личная AI-фотосессия', icon: 'user', route: '/portraits' }
 }
 
 export function whenText(t) {
@@ -26,7 +26,9 @@ export function whenText(t) {
 }
 
 export function WorkRow({ w, onDelete }) {
+  const { state } = useStore()
   const T = TYPES[w.type] || TYPES.photo
+  const obj = w.objectId && (state.objects || []).find((o) => o.id === w.objectId)
   return (
     <div className="row" style={{ background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 18, padding: '.7rem' }}>
       <a href={'#' + T.route + '?work=' + w.id} className="row grow" style={{ textDecoration: 'none', color: 'var(--text)' }}>
@@ -34,8 +36,9 @@ export function WorkRow({ w, onDelete }) {
           ? <img src={w.thumb} alt="" style={{ width: '5rem', height: '3.8rem', objectFit: 'cover', borderRadius: 12, flex: 'none' }} />
           : <span style={{ width: '5rem', height: '3.8rem', borderRadius: 12, background: 'var(--cream)', color: 'var(--gold-ink)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={T.icon} size={28} /></span>}
         <span className="grow" style={{ minWidth: 0 }}>
-          <b style={{ display: 'block', fontSize: '1.06rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.title}</b>
-          <span style={{ color: 'var(--green)', fontWeight: 600, fontSize: '.95rem' }}>Готово · {whenText(w.date)}</span>
+          <b style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', fontSize: '1.06rem', lineHeight: 1.3, overflow: 'hidden', overflowWrap: 'anywhere' }}>{w.title}</b>
+          {obj && <span style={{ display: 'block', color: 'var(--soft)', fontSize: '.95rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Объект: {obj.address}</span>}
+          <span style={{ color: 'var(--green)', fontWeight: 600, fontSize: '.95rem' }}>Готово, {whenText(w.date)}</span>
         </span>
         <Icon name="right" className="chev" stroke={2.6} style={{ color: 'var(--muted)', flex: 'none' }} />
       </a>
@@ -44,14 +47,17 @@ export function WorkRow({ w, onDelete }) {
   )
 }
 
-export default function Works() {
+export default function Works({ query }) {
   const { state, dispatch } = useStore()
   const toast = useToast()
   const [f, setF] = useState('all')
+  const objects = state.objects || []
+  const [ob, setOb] = useState(query?.obj || 'all')
   const [del, setDel] = useState(null)
-  const tabs = [['all', 'Все'], ['photo', 'Фото'], ['price', 'Оценки'], ['pres', 'Презентации'], ['text', 'Тексты'], ['social', 'Соцсети']]
+  const tabs = [['all', 'Все'], ['photo', 'Фото'], ['price', 'Анализ'], ['pres', 'Презентации'], ['text', 'Описания и посты'], ['social', 'Сторис и креативы']]
   const match = (w) => f === 'all' || w.type === f || (f === 'text' && ['post', 'house'].includes(w.type)) || (f === 'social' && ['stories', 'ad', 'video', 'portraits'].includes(w.type))
-  const list = state.works.filter(match)
+  const matchObj = (w) => ob === 'all' || (ob === 'none' ? !objects.some((o) => o.id === w.objectId) : w.objectId === ob)
+  const list = state.works.filter((w) => match(w) && matchObj(w))
   return (
     <div className="stack-l">
       <div className="stack-s">
@@ -61,7 +67,22 @@ export default function Works() {
       <div className="row wrap" style={{ gap: '.5rem' }} role="group" aria-label="Фильтр">
         {tabs.map(([id, l]) => <button key={id} className={'chip' + (f === id ? ' on' : '')} style={f === id ? { background: 'var(--gold-grad)', color: 'var(--on-gold)', borderColor: 'transparent' } : null} onClick={() => setF(id)} aria-pressed={f === id}>{l}</button>)}
       </div>
-      {list.length === 0 ? (
+      {objects.length > 0 && (
+        <label className="wk-obj">
+          <span>Объект</span>
+          <select className="input" value={ob} onChange={(e) => setOb(e.target.value)}>
+            <option value="all">Все объекты</option>
+            {objects.map((o) => <option key={o.id} value={o.id}>{o.address}</option>)}
+            <option value="none">Без объекта</option>
+          </select>
+        </label>
+      )}
+      {list.length === 0 && state.works.length > 0 ? (
+        <div className="card stack center" style={{ alignItems: 'center', padding: '2rem 1rem' }}>
+          <p className="big">По этому фильтру работ нет.</p>
+          <button className="btn btn-line" onClick={() => { setF('all'); setOb('all') }}>Показать все работы</button>
+        </div>
+      ) : list.length === 0 ? (
         <div className="card stack center" style={{ alignItems: 'center', padding: '2rem 1rem' }}>
           <Icon name="folder" size={48} style={{ color: 'var(--gold-ink)' }} />
           <p className="big">Здесь пока пусто.</p>

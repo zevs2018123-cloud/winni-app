@@ -86,7 +86,8 @@ export default function PresFlow({ query }) {
   const [link, setLink] = useState('')
   const [found, setFound] = useState(null)
   const [files, setFiles] = useState([])
-  const [own, setOwn] = useState({ address: '', price: '', area: '', rooms: '2', floor: '', text: '' })
+  const ao = (state.objects || []).find((o) => o.id === state.activeObject)
+  const [own, setOwn] = useState({ address: ao?.address || '', price: '', area: ao?.area ? String(ao.area) : '', rooms: ({ 'Студия': 'Студия', '1-комн.': '1', '2-комн.': '2', '3-комн.': '3', '4-комн. и больше': '4+' })[ao?.rooms] || '2', floor: '', text: '' })
   const [styleId, setStyleId] = useState('mag')
   const [agent, setAgent] = useState({ name: state.contacts.name || state.user?.name || '', phone: state.contacts.phone || '' })
   const [wm, setWm] = useState(false)
@@ -102,6 +103,7 @@ export default function PresFlow({ query }) {
     }
   }, [query?.work])
 
+  const none = state.plan.id === 'none'
   const cost = way === 'link' ? 3 + (wm ? 20 : 0) : 55
   const q = quote(state, 'pres', 1, cost)
 
@@ -118,7 +120,7 @@ export default function PresFlow({ query }) {
     setErr('')
     if (way === 'link' && !found) { setErr('Сначала вставьте ссылку на объявление'); return }
     if (way === 'own') {
-      if (!files.length) { setErr('Добавьте хотя бы одно фото квартиры'); return }
+      if (!files.length) { setErr('Добавьте хотя бы одно фото объекта'); return }
       if (own.address.trim().length < 8) { setErr('Укажите адрес: город, улица, дом'); return }
       if (!Number(String(own.price).replace(/\D/g, ''))) { setErr('Укажите цену'); return }
       if (!Number(String(own.area).replace(',', '.'))) { setErr('Укажите площадь'); return }
@@ -138,27 +140,29 @@ export default function PresFlow({ query }) {
     if (way === 'own') photos = await Promise.all(files.slice(0, 8).map((f) => thumbOf(f.url, 1400)))
     const d = { ...base, photos, agent: agent.name, phone: agent.phone, styleId }
     setData(d); setStep('work')
-    dispatch({ type: 'addWork', work: { id: uid(), type: 'pres', title: 'Презентация: ' + d.address.split(',').slice(1).join(',').trim(), date: Date.now(), thumb: way === 'own' ? await thumbOf(photos[0]) : photos[0], data: d } })
+    dispatch({ type: 'addWork', work: { id: uid(), type: 'pres', title: 'Презентация объекта: ' + d.address.split(',').slice(1).join(',').trim(), date: Date.now(), thumb: way === 'own' ? await thumbOf(photos[0]) : photos[0], data: d } })
   }
   const print = () => { toast('В окне печати выберите «Сохранить как PDF»', 'info'); setTimeout(() => window.print(), 400) }
 
   if (step === 'choose') return (
     <div style={{ maxWidth: 760, margin: '0 auto' }}>
-      <FlowTop back="/home" title="Презентация для покупателя" sub="Красивый PDF с фото, ценой и описанием. Его удобно отправить клиенту." lesson="pres" />
+      <FlowTop back="/services" title="Презентация объекта" sub="PDF с фото, ценой и описанием. Его удобно отправить покупателю или собственнику." />
       <div className="stack-l">
-        <div className="card" style={{ padding: '.7rem' }}><Slides d={{ ...LINK_DEMO, agent: 'Ирина Соколова', phone: '+7 900 000-00-00' }} styleId="mag" /></div>
-        <p className="center muted" style={{ marginTop: '-.8rem' }}>Так выглядит готовая презентация (пример)</p>
         <h2>Объявление уже есть на ЦИАН или Авито?</h2>
         <button className="task" onClick={() => { setWay('link'); setStep('link') }}>
           <span className="ico"><Icon name="link" size={30} /></span>
-          <span className="grow"><b>Да, есть ссылка</b><span className="sub">Вставите ссылку, фото и текст возьмём оттуда · 3 токена</span></span>
+          <span className="grow"><b>Да, есть ссылка</b><span className="sub">Вставите ссылку, фото и текст возьмём оттуда{none ? '' : ' · 3 токена'}</span></span>
           <Icon name="right" className="chev" />
         </button>
         <button className="task" onClick={() => { setWay('own'); setStep('own') }}>
           <span className="ico"><Icon name="camera" size={30} /></span>
-          <span className="grow"><b>Нет, сделаю из своих фото</b><span className="sub">Загрузите фото и расскажите о квартире голосом · 55 токенов</span></span>
+          <span className="grow"><b>Нет, сделаю из своих фото</b><span className="sub">Загрузите фото и расскажите об объекте голосом{none ? '' : ' · 55 токенов'}</span></span>
           <Icon name="right" className="chev" />
         </button>
+        <details className="card pr-sample">
+          <summary>Посмотреть пример готовой презентации</summary>
+          <div style={{ marginTop: '.8rem' }}><Slides d={{ ...LINK_DEMO, agent: 'Ирина Соколова', phone: '+7 900 000-00-00' }} styleId="mag" /></div>
+        </details>
         <button className="btn btn-ghost" onClick={() => setEditor(true)}>Собрать слайды вручную (для опытных)</button>
       </div>
       {editor && (
@@ -176,7 +180,7 @@ export default function PresFlow({ query }) {
 
   if (step === 'link' || step === 'own') return (
     <div style={{ maxWidth: 760, margin: '0 auto' }}>
-      <FlowTop step={1} total={2} onBack={() => setStep('choose')} title={step === 'link' ? 'Вставьте ссылку на объявление' : 'Фото и рассказ о квартире'} lesson="pres" />
+      <FlowTop step={1} total={2} onBack={() => setStep('choose')} title={step === 'link' ? 'Вставьте ссылку на объявление' : 'Фото и рассказ об объекте'} />
       <div className="stack-l">
         {step === 'link' ? (
           <div className="stack">
@@ -195,7 +199,7 @@ export default function PresFlow({ query }) {
           </div>
         ) : (
           <div className="stack-l">
-            <PhotoPicker files={files} setFiles={setFiles} max={12} title="Добавьте фото квартиры" />
+            <PhotoPicker files={files} setFiles={setFiles} max={12} title="Добавьте фото объекта" />
             <div className="field"><label htmlFor="pa">Адрес</label><input id="pa" className="input" value={own.address} onChange={(e) => setOwn({ ...own, address: e.target.value })} placeholder="Москва, ул. Лесная, 12" /></div>
             <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: '1fr 1fr' }}>
               <div className="field"><label htmlFor="pp">Цена, ₽</label><input id="pp" className="input" inputMode="numeric" value={own.price} onChange={(e) => { const d = e.target.value.replace(/\D/g, ''); setOwn({ ...own, price: d ? fmt(Number(d)) : '' }) }} placeholder="14 300 000" /></div>
@@ -221,7 +225,7 @@ export default function PresFlow({ query }) {
 
   if (step === 'style') return (
     <div style={{ maxWidth: 760, margin: '0 auto' }}>
-      <FlowTop step={2} total={2} onBack={() => setStep(way)} title="Выберите вид и контакты" lesson="pres" />
+      <FlowTop step={2} total={2} onBack={() => setStep(way)} title="Выберите вид и контакты" />
       <div className="stack-l">
         <div style={{ display: 'grid', gap: '.7rem', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
           {Object.entries(STYLES).map(([id, S]) => (

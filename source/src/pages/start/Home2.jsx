@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore, uid, go } from '../../store.jsx'
 import { Icon, BeforeAfter, Cycler, DemoNote } from '../../ui.jsx'
-import { LESSONS, HERO_VIDEO } from '../../data.js'
+import { HERO_VIDEO } from '../../data.js'
 import { enhance, thumbOf } from '../../lib.js'
 import { FnIcon } from '../landing/fnIcons.jsx'
-import { ReportVis, DescVis, PresVis, PostVis, useLessonModal } from '../landing/common.jsx'
+import { ReportVis, DescVis, PresVis, PostVis } from '../landing/common.jsx'
 import { greet, SAMPLES, ReportCard, TrialModal } from './kit.jsx'
 import MyObjects, { ensureObject } from './Objects.jsx'
 
@@ -55,7 +55,7 @@ function useTyping(list, on) {
 }
 
 // ---------- Строка задач с первой работой на месте ----------
-function Bench({ onLesson }) {
+function Bench() {
   const { state, dispatch } = useStore()
   const [act, setAct] = useState(0)
   const [text, setText] = useState('')
@@ -145,9 +145,6 @@ function Bench({ onLesson }) {
               <div className="vd-ex-chips" role="group" aria-label="Пример фото">
                 {SAMPLES.map((m) => <button key={m.id} type="button" className={!own && m.id === ex ? 'on' : ''} aria-pressed={!own && m.id === ex} onClick={() => { setOwn(null); setEx(m.id); setRun(null) }}>{m.title}</button>)}
               </div>
-            )}
-            {(a.id === 'photo' || a.id === 'price' || a.id === 'pres' || a.id === 'post') && (
-              <button type="button" className="vd-link" onClick={() => onLesson(LESSONS.find((l) => l.id === a.id))}><Icon name="play" size={14} />Смотреть, как это работает</button>
             )}
           </div>
           <Stage a={a} run={run} own={own} sample={sample} locked={locked}
@@ -313,28 +310,9 @@ function Tiles() {
   )
 }
 
-function Lessons({ onLesson }) {
-  const list = LESSONS.filter((l) => l.id !== 'intro')
-  return (
-    <section className="vd-wrap vd-sec">
-      <div className="ap-sec-head"><h2 className="vd-h2">Видеоуроки</h2><a className="vd-link" href="#/learn">Все уроки<Icon name="right" size={16} /></a></div>
-      <div className="ap-lessons">
-        {list.map((l) => (
-          <button key={l.id} type="button" className="ap-lesson" onClick={() => onLesson(l)}>
-            <span className="ap-lesson-top"><span className="ap-tile-ico"><FnIcon to={'/' + l.id} size={22} /></span>{l.dur && <em>{l.dur}</em>}</span>
-            <b>{l.title}</b><span className="ap-lesson-sub">{l.sub}</span>
-            <span className="ap-lesson-play"><span className="l-play"><Icon name="play" size={16} /></span>Смотреть урок</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 export default function Home2({ query }) {
   const { state, dispatch } = useStore()
   const o = state.onb || {}
-  const [openLesson, lessonModal] = useLessonModal()
   useEffect(() => { if (state.activeObject) dispatch({ type: 'activeObject', id: null }) }, []) // на главной работа не привязывается к объекту сама
   const active = state.plan.id !== 'none'
   const first = !!(o.photo || o.price)
@@ -355,16 +333,14 @@ export default function Home2({ query }) {
           {!active && first && <div className="vd-cta ap-cta-row"><button className="vd-btn vd-btn-gold vd-btn-xl" onClick={() => scrollToId('gift')}><Icon name="play" size={16} />Смотреть видео о WINNI</button></div>}
         </section>
         <section className="vd-stage ap-benchwrap" id="bench" aria-label="Строка задач">
-          <Bench onLesson={openLesson} />
+          <Bench />
         </section>
       </div>
       {!active && <Rail />}
       {!active && <Gift />}
       <MyObjects />
       <Tiles />
-      <Lessons onLesson={openLesson} />
       <div className="ap-end" />
-      {lessonModal}
     </div>
   )
 }

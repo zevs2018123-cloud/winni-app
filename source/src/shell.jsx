@@ -15,7 +15,7 @@ function navOn(path, to) {
   return path.startsWith(to)
 }
 
-const TOP_NAV = [...NAV.slice(0, 3), { to: '/learn', icon: 'lesson', label: 'Обучение', tour: 'nav-learn' }, NAV[3]]
+const TOP_NAV = NAV
 
 // Шапка кабинета в стиле лендинга: логотип, разделы, статус подписки, помощь.
 // На телефоне разделы уходят в нижнее меню.
@@ -36,9 +36,9 @@ export function Shell({ path, children, wide, bleed }) {
           <div className="ap-right">
             {free
               ? <a className="ap-status" href="#/home?to=gift" data-tour="side-balance"><span className="ap-dot" />Бесплатно: {state.gifts.photo} фото · {state.gifts.price} анализа</a>
-              : <a className="ap-status" href="#/cabinet?tab=balance" data-tour="side-balance"><span className="ap-dot ok" />{tokensWord(state.tokens)}</a>}
+              : <a className="ap-status ap-status-tok" href="#/cabinet?tab=balance" data-tour="side-balance"><span className="ap-dot ok" />{tokensWord(state.tokens)}</a>}
             {free && <a className="ap-cta" href="#/home?to=gift">Подписка за 1 ₽</a>}
-            <button className="ap-help" onClick={() => setHelp(true)} data-tour="help"><Icon name="help" size={20} /><span>Помощь</span></button>
+            <button className="ap-help" onClick={() => setHelp(true)} data-tour="help" aria-label="Помощь"><Icon name="help" size={20} /><span>Помощь</span></button>
           </div>
         </div>
       </header>
@@ -62,11 +62,7 @@ export function HelpModal({ onClose }) {
       <div className="stack-s">
         <a className="task" href={SUPPORT_URL} target="_blank" rel="noreferrer" onClick={onClose}>
           <span className="ico" style={{ background: 'var(--gold-grad)', color: 'var(--on-gold)' }}><Icon name="chat" size={28} /></span>
-          <span className="grow"><b>Написать живому человеку</b><span className="sub">В Telegram, обычно отвечаем за 10 минут</span></span>
-        </a>
-        <a className="task" href="#/learn" onClick={onClose}>
-          <span className="ico"><Icon name="lesson" size={28} /></span>
-          <span className="grow"><b>Посмотреть видеоуроки</b><span className="sub">По одной минуте на каждую функцию</span></span>
+          <span className="grow"><b>Написать живому человеку</b><span className="sub">В Telegram, отвечает человек из команды WINNI</span></span>
         </a>
         <button className="task" onClick={() => { onClose(); go('/home'); setTimeout(() => dispatch({ type: 'tour', value: 'run' }), 200) }}>
           <span className="ico"><Icon name="star" size={28} /></span>
@@ -75,7 +71,7 @@ export function HelpModal({ onClose }) {
       </div>
       <div className="faq stack-s" style={{ marginTop: '1.2rem' }}>
         <span className="group-title">Быстрые ответы</span>
-        <details><summary>На что хватит моих токенов?</summary><p>Улучшить фото стоит 8 токенов, оценить цену 16, пост 3. На главной и в «Кабинете» мы всегда пишем, на сколько дел хватит баланса.</p></details>
+        <details><summary>На что хватит моих токенов?</summary><p>Улучшение фото стоит 8 токенов, конкурентный анализ 16, пост 3. В «Кабинете» видно, на сколько работ хватит баланса.</p></details>
         <details><summary>Не пришёл результат</summary><p>Откройте «Мои работы»: всё готовое сохраняется там. Если работы нет, а токены списались, напишите нам: вернём токены.</p></details>
         <details><summary>Как отменить подписку?</summary><p>«Кабинет» → «Отключить автопродление». Оплаченный период доработает до конца.</p></details>
       </div>
@@ -129,7 +125,7 @@ export function LoginModal({ onClose, reason }) {
       )}
       {step === 'code' && (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); if (code.replace(/\D/g, '').length < 4) { setErr('Введите код из письма'); return } setErr(''); finish('email') }}>
-          <p className="big">Отправили код на <b>{email}</b>. Письмо приходит за минуту. Проверьте и папку «Спам».</p>
+          <p className="big">Отправили код на <b>{email}</b>. Если письма нет, проверьте папку «Спам».</p>
           <div className="field">
             <label htmlFor="code">Код из письма</label>
             <input id="code" className="input input-xl" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={code} onChange={(e) => setCode(e.target.value)} style={{ letterSpacing: '.3em', textAlign: 'center' }} />
@@ -152,14 +148,13 @@ export function Welcome() {
   return (
     <Modal title="Здравствуйте!" onClose={skip}>
       <div className="stack">
-        <p className="big">Я WINNI, ваш помощник. Делаю рутину: фото, оценку цены, презентации и посты.</p>
+        <p className="big">Я WINNI, ваш помощник. Делаю рутину: фото, конкурентный анализ, презентации и посты.</p>
         <div className="card card-cream row" style={{ alignItems: 'flex-start' }}>
           <Icon name="gift" size={30} style={{ flex: 'none', color: 'var(--gold-ink)' }} />
-          <span className="big">Вам подарок: <b>3 улучшения фото</b> и <b>3 оценки цены</b>. Бесплатно.</span>
+          <span className="big">Вам подарок: <b>3 улучшения фото</b> и <b>3 конкурентных анализа</b>. Бесплатно.</span>
         </div>
-        <p className="big">Показать за минуту, где что находится?</p>
+        <p className="big">Показать, где что находится?</p>
         <button className="btn btn-gold btn-xl" onClick={() => dispatch({ type: 'tour', value: 'run' })}>Да, покажите</button>
-        <a className="btn btn-line" href="#/learn?play=intro" onClick={() => dispatch({ type: 'tour', value: 'done' })}><Icon name="lesson" />Лучше посмотрю видео, 1 минута</a>
         <button className="btn btn-ghost" onClick={skip}>Пропустить, разберусь сам</button>
         <p className="hint center">Экскурсию можно пройти позже: кнопка «Помощь».</p>
       </div>
@@ -168,12 +163,12 @@ export function Welcome() {
 }
 
 const STEPS = [
-  { id: 'balance', title: 'Ваш баланс', text: 'Здесь видно, сколько токенов осталось и на сколько дел их хватит. Цену каждой функции видно до запуска.' },
-  { id: 'tasks', title: 'Главные дела', text: 'Четыре самых частых задачи риелтора. Нажмите любую, и WINNI проведёт по шагам.' },
-  { id: 'nav-services', title: 'Все функции', text: 'Здесь остальные функции: сторис, видео, реклама, помощники. С понятными названиями и ценой.' },
+  { id: 'side-balance', title: 'Баланс', text: 'Здесь видно, сколько бесплатных работ или токенов осталось. Цену функции видно на кнопке до запуска.' },
+  { id: 'nav-home', title: 'Главная', text: 'Здесь рабочая зона и ваши объекты. Выберите задачу, и WINNI проведёт по шагам.' },
+  { id: 'nav-services', title: 'Все функции', text: 'Все функции списком: фото, анализ, презентации, сторис, видео, креативы, AI-помощники.' },
   { id: 'nav-works', title: 'Мои работы', text: 'Всё, что вы сделали, хранится здесь. Можно скачать снова или отправить клиенту.' },
   { id: 'nav-cabinet', title: 'Кабинет', text: 'Тариф, пополнение и настройки. Там же можно сделать текст ещё крупнее.' },
-  { id: 'help', title: 'Помощь', text: 'Если что-то непонятно, нажмите сюда. Ответит живой человек. Здесь же видеоуроки.' }
+  { id: 'help', title: 'Помощь', text: 'Если что-то непонятно, нажмите сюда. Ответит живой человек.' }
 ]
 
 function findTarget(id) {
@@ -227,9 +222,9 @@ export function Tour() {
     return (
       <Modal title="Готово! С чего начнём?" onClose={end}>
         <div className="stack">
-          <p className="big soft">Советую начать с фото: это бесплатно и занимает минуту.</p>
+          <p className="big soft">Советую начать с фото: первые 3 бесплатно.</p>
           <a className="btn btn-gold btn-xl" href="#/photo" onClick={end}><Icon name="camera" />Улучшить фото бесплатно</a>
-          <a className="btn btn-line" href="#/price" onClick={end}><Icon name="chart" />Оценить цену бесплатно</a>
+          <a className="btn btn-line" href="#/price" onClick={end}><Icon name="chart" />Конкурентный анализ бесплатно</a>
           <button className="btn btn-ghost" onClick={end}>Сам посмотрю</button>
         </div>
       </Modal>

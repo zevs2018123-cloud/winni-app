@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useStore, tokensWord, deeds, timesWord, fmt, go } from '../store.jsx'
+import { useStore, tokensWord, deeds, timesWord, fmt, go, plural } from '../store.jsx'
 import { Icon, Modal, useToast } from '../ui.jsx'
 import { PLANS, PACKS, SUPPORT_URL } from '../data.js'
 
@@ -47,13 +47,13 @@ export default function Cabinet({ query }) {
       <section className="card stack-s" id="balance">
         <span className="muted big">Сейчас на счёте</span>
         <b style={{ fontFamily: 'var(--font-h)', fontSize: '2.3rem', lineHeight: 1.1 }}>{tokensWord(state.tokens)}</b>
-        <span className="muted" style={{ marginTop: '.4rem' }}>Этого хватит примерно на:</span>
-        <div>
+        {state.plan.id !== 'none' && <span className="muted" style={{ marginTop: '.4rem' }}>Этого хватит примерно на:</span>}
+        {state.plan.id !== 'none' && <div>
           {deeds(state.tokens).map((d) => (
             <div key={d.label} className="row-between" style={{ minHeight: '3rem', borderTop: '1px solid var(--line)', fontSize: '1.05rem' }}><span>{d.label}</span><b>{timesWord(d.n)}</b></div>
           ))}
-        </div>
-        {(state.gifts.photo > 0 || state.gifts.price > 0) && <div className="card card-cream">Плюс подарок: бесплатно улучшить фото {timesWord(state.gifts.photo)} и оценить цену {timesWord(state.gifts.price)}.</div>}
+        </div>}
+        {(state.gifts.photo > 0 || state.gifts.price > 0) && <div className="card card-cream">{state.plan.id === 'none' ? 'Бесплатно' : 'Плюс бесплатно'}: улучшение фото {timesWord(state.gifts.photo)}, конкурентный анализ {timesWord(state.gifts.price)}.</div>}
         <details>
           <summary style={{ minHeight: '3rem', display: 'flex', alignItems: 'center', fontWeight: 700, color: 'var(--gold-ink)', cursor: 'pointer' }}>Как тратятся токены?</summary>
           <p className="soft big">Каждая функция стоит сколько-то токенов. Цену видно на кнопке до запуска. Если не получилось, токены возвращаются. Токены тарифа обновляются раз в месяц. Докупленные отдельно не сгорают.</p>
@@ -76,7 +76,7 @@ export default function Cabinet({ query }) {
       )}
 
       <section className="stack" id="plans">
-        <h2>Сменить тариф</h2>
+        <h2>{state.plan.id === 'none' ? 'Тарифы' : 'Сменить тариф'}</h2>
         <div className="seg" role="group" aria-label="Период оплаты">
           <button className={!year ? 'on' : ''} onClick={() => setYear(false)}>На месяц</button>
           <button className={year ? 'on' : ''} onClick={() => setYear(true)}>На год, дешевле</button>
@@ -87,7 +87,7 @@ export default function Cabinet({ query }) {
             <div className="row-between"><h3 style={{ fontSize: '1.45rem' }}>{p.name}</h3>{p.id === state.plan.id ? <span className="badge badge-green">Ваш тариф</span> : p.best && <span className="badge">Советуем</span>}</div>
             <span className="muted">{p.who}</span>
             <div><b style={{ fontFamily: 'var(--font-h)', fontSize: '1.9rem' }}>{fmt(year ? p.year : p.month)} ₽</b> <span className="muted">{year ? `за год, ≈ ${fmt(Math.round(p.year / 12))} ₽ в месяц` : 'в месяц'}</span></div>
-            <p className="big">{fmt(p.tokens)} токенов в месяц, это примерно <b>{Math.floor(p.tokens / 8)} фото</b> или <b>{Math.floor(p.tokens / 16)} оценок цены</b></p>
+            <p className="big">{fmt(p.tokens)} токенов в месяц, это примерно <b>{Math.floor(p.tokens / 8)} фото</b> или <b>{Math.floor(p.tokens / 16)} {plural(Math.floor(p.tokens / 16), 'конкурентный анализ', 'конкурентных анализа', 'конкурентных анализов')}</b></p>
             <button className={'btn ' + (p.best ? 'btn-gold' : 'btn-soft')} onClick={() => setBuy({ kind: 'plan', plan: p, price: year ? p.year : p.month, year })}>Выбрать «{p.name}»</button>
           </div>
         ))}
@@ -126,10 +126,9 @@ export default function Cabinet({ query }) {
       </section>
 
       <section className="stack-s">
-        <h2>Помощь и обучение</h2>
+        <h2>Помощь</h2>
         <div className="list">
           <button className="list-row" onClick={() => { go('/home'); setTimeout(() => dispatch({ type: 'tour', value: 'run' }), 250) }}><Icon name="star" /><span className="grow"><b>Пройти экскурсию заново</b><span className="sub">Покажем, где что находится</span></span></button>
-          <a className="list-row" href="#/learn"><Icon name="lesson" /><span className="grow"><b>Видеоуроки</b><span className="sub">По минуте на каждую функцию</span></span></a>
           <a className="list-row" href={SUPPORT_URL} target="_blank" rel="noreferrer"><Icon name="chat" /><span className="grow"><b>Написать в поддержку</b><span className="sub">Ответит живой человек</span></span></a>
           <a className="list-row" href="#/about"><Icon name="info" /><span className="grow"><b>О сервисе и частые вопросы</b></span></a>
         </div>

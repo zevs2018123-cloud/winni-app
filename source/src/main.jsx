@@ -82,7 +82,7 @@ function App() {
       <>
         <Landing onLogin={(reason) => setLogin({ reason })} query={query} loggedIn={!!state.user} />
         {(login || wanted) && (
-          <LoginModal reason={login?.reason || (wanted ? 'Войдите, чтобы открыть эту функцию. Это займёт полминуты.' : null)} onClose={() => { setLogin(null); if (wanted) go('/') }} />
+          <LoginModal reason={login?.reason || (wanted ? 'Войдите, чтобы открыть эту функцию.' : null)} onClose={() => { setLogin(null); if (wanted) go('/') }} />
         )}
       </>
     )

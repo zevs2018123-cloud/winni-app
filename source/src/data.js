@@ -23,30 +23,30 @@ export const LP_FAQ = [
 
 export const SERVICES = [
   // Фото квартиры
-  { id: 'photo', route: '/photo', group: 'photo', icon: 'camera', main: true, title: 'Улучшить фото квартиры', short: 'Сделать фото красивым', sub: 'Уберём беспорядок, выровняем свет', cost: 8, unit: 'фото', lesson: 'photo' },
-  { id: 'photo-mark', route: '/photo?mode=mark', group: 'photo', icon: 'eraser', title: 'Убрать надпись с фото', sub: 'Водяные знаки ЦИАН, Авито, агентств', cost: 8 },
-  { id: 'photo-sky', route: '/photo?mode=sky', group: 'photo', icon: 'sun', title: 'Сделать небо красивым', sub: 'Голубое днём или тёплый закат', cost: 8 },
-  { id: 'photo-lawn', route: '/photo?mode=lawn', group: 'photo', icon: 'leaf', title: 'Освежить газон', sub: 'Ровная зелёная трава у дома', cost: 8 },
+  { id: 'photo', route: '/photo', group: 'photo', icon: 'camera', main: true, title: 'Улучшение фото', short: 'Улучшение фото', sub: 'Свет, цвета и чёткость на фото объекта', cost: 8, unit: 'фото', lesson: 'photo' },
+  { id: 'photo-mark', route: '/photo?mode=mark', group: 'photo', icon: 'eraser', title: 'Убрать водяной знак', sub: 'Надписи ЦИАН, Авито и агентств', cost: 8 },
+  { id: 'photo-sky', route: '/photo?mode=sky', group: 'photo', icon: 'sun', title: 'Ясное небо на фото', sub: 'Вместо пасмурного или серого неба', cost: 8 },
+  { id: 'photo-lawn', route: '/photo?mode=lawn', group: 'photo', icon: 'leaf', title: 'Свежий газон', sub: 'Ровная зелёная трава у дома', cost: 8 },
   // Для покупателя и собственника
-  { id: 'price', route: '/price', group: 'client', icon: 'chart', main: true, title: 'Узнать рыночную цену', short: 'Оценка цены', sub: 'Сравним с похожими квартирами рядом', cost: 16, lesson: 'price' },
-  { id: 'pres', route: '/pres', group: 'client', icon: 'slides', main: true, title: 'Сделать презентацию', short: 'Презентация квартиры', sub: 'Красивый PDF для покупателя', costText: 'от 3 токенов', cost: 3, lesson: 'pres' },
-  { id: 'house', route: '/house', group: 'client', icon: 'home2', title: 'Описание дома и района', sub: 'Школы, метро, магазины рядом', cost: 20 },
+  { id: 'price', route: '/price', group: 'client', icon: 'chart', main: true, title: 'Конкурентный анализ', short: 'Конкурентный анализ', sub: 'Похожие квартиры рядом: цены, площадь, просмотры', cost: 16, lesson: 'price' },
+  { id: 'pres', route: '/pres', group: 'client', icon: 'slides', main: true, title: 'Презентация объекта', short: 'Презентация объекта', sub: 'PDF по ссылке на ЦИАН или Авито или из ваших фото', costText: 'от 3 токенов', cost: 3, lesson: 'pres' },
+  { id: 'house', route: '/house', group: 'client', icon: 'home2', title: 'Описание объекта', sub: 'Дом и окружение по адресу: транспорт, школы, магазины', cost: 20 },
   // Соцсети
-  { id: 'post', route: '/post', group: 'social', icon: 'pen', main: true, title: 'Написать пост', short: 'Написать пост', sub: 'Текст для соцсетей за минуту', cost: 3, lesson: 'post' },
-  { id: 'stories', route: '/stories', group: 'social', icon: 'phone', title: 'Картинки для сторис', sub: 'Серия картинок из ваших фото', cost: 25, costText: 'от 25 токенов' },
-  { id: 'video', route: '/video', group: 'social', icon: 'film', title: 'Видео из фото квартиры', sub: 'Ролик для сторис с надписями', cost: 0, costText: 'входит в тариф' },
-  { id: 'ad', route: '/ad', group: 'social', icon: 'image', title: 'Рекламная картинка', sub: 'Для поста, сторис или баннера', cost: 12 },
-  { id: 'portraits', route: '/portraits', group: 'social', icon: 'user', title: 'Мои деловые фото', sub: 'Красивые портреты по вашим селфи', cost: 24 },
+  { id: 'post', route: '/post', group: 'social', icon: 'pen', main: true, title: 'Пост для соцсетей', short: 'Пост для соцсетей', sub: 'Из голосового сообщения, идеи или новости рынка', cost: 3, lesson: 'post' },
+  { id: 'stories', route: '/stories', group: 'social', icon: 'phone', title: 'Сторис объекта', sub: 'Серия сторис из фото и описания объекта', cost: 25, costText: 'от 25 токенов' },
+  { id: 'video', route: '/video', group: 'social', icon: 'film', title: 'Видео-сторис объекта', sub: 'Ролик из фото с адресом, ценой и вашим телефоном', cost: 0, costText: 'входит в тариф' },
+  { id: 'ad', route: '/ad', group: 'social', icon: 'image', title: 'Рекламный креатив', sub: 'Картинка для поста, сторис или баннера', cost: 12 },
+  { id: 'portraits', route: '/portraits', group: 'social', icon: 'user', title: 'Личная AI-фотосессия', sub: 'Деловые портреты из обычных фото', cost: 24 },
   // Помощники
-  { id: 'coach', route: '/coach', group: 'help', icon: 'chat', title: 'Советчик по продажам', sub: 'Что ответить клиенту, как дожать сделку', cost: 0 },
-  { id: 'mentor', route: '/mentor', group: 'help', icon: 'heart', title: 'Поддержка в трудный день', sub: 'Выговориться и собраться с силами', cost: 0 }
+  { id: 'coach', route: '/coach', group: 'help', icon: 'chat', title: 'AI-помощник: бизнес-тренер', sub: 'Разбор рабочих ситуаций, задачи и стратегия', cost: 0 },
+  { id: 'mentor', route: '/mentor', group: 'help', icon: 'heart', title: 'AI-помощник: ментор', sub: 'Поддержка, мотивация и уверенность в работе', cost: 0 }
 ]
 
 export const GROUPS = [
-  { id: 'photo', title: 'Фото квартиры' },
-  { id: 'client', title: 'Для покупателя и собственника' },
-  { id: 'social', title: 'Для соцсетей' },
-  { id: 'help', title: 'Помощники · бесплатно' }
+  { id: 'photo', title: 'Фото объекта' },
+  { id: 'client', title: 'Для собственника и покупателя' },
+  { id: 'social', title: 'Соцсети и личный бренд' },
+  { id: 'help', title: 'AI-помощники' }
 ]
 
 // Слова, по которым ищем функцию (люди пишут по-разному)
@@ -70,8 +70,8 @@ export const SEARCH_WORDS = {
 export const PHOTO_MODES = [
   { id: 'smart', title: 'Сделать красиво', sub: 'Уберём разбросанные вещи, выровняем свет и цвета', best: true },
   { id: 'mark', title: 'Убрать надпись', sub: 'Водяные знаки ЦИАН, Авито или агентства' },
-  { id: 'sky', title: 'Сделать небо красивым', sub: 'Голубое днём или тёплый закат' },
-  { id: 'lawn', title: 'Освежить газон', sub: 'Ровная зелёная трава у дома' },
+  { id: 'sky', title: 'Ясное небо на фото', sub: 'Вместо пасмурного или серого неба' },
+  { id: 'lawn', title: 'Свежий газон', sub: 'Ровная зелёная трава у дома' },
   { id: 'custom', title: 'Своё пожелание', sub: 'Напишите или скажите голосом, что поменять' }
 ]
 
@@ -100,11 +100,11 @@ const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')
 export const LESSONS = RAW_LESSONS.map((l) => (META[l.id] ? { ...l, dur: mmss(META[l.id].dur), chapters: META[l.id].chapters } : l))
 
 export const FAQ = [
-  { q: 'Можно ли пользоваться бесплатно?', a: 'Да. Сразу после входа у вас 3 улучшения фото и 3 оценки цены. Карта не нужна. Остальные функции работают по тарифу.' },
-  { q: 'Что такое токены?', a: 'Это внутренняя валюта WINNI. Каждая функция стоит сколько-то токенов, цену видно на кнопке до запуска. Например, улучшить фото стоит 8 токенов. Если что-то не получилось, токены возвращаются.' },
-  { q: 'Я плохо разбираюсь в технике. Справлюсь?', a: 'Да. Каждая функция ведёт по шагам: загрузите фото или ответьте на пару вопросов, нажмите жёлтую кнопку. К каждой функции есть видео на 1 минуту. А если что-то непонятно, отвечает живой человек.' },
+  { q: 'Можно ли пользоваться бесплатно?', a: 'Да. Сразу после входа у вас 3 улучшения фото и 3 конкурентных анализа. Остальные функции работают по подписке: первый месяц стоит 1 ₽ после просмотра видео о WINNI.' },
+  { q: 'Что такое токены?', a: 'Это внутренняя валюта WINNI. Каждая функция стоит сколько-то токенов, цену видно на кнопке до запуска. Например, улучшение фото стоит 8 токенов. Если что-то не получилось, токены возвращаются.' },
+  { q: 'Я плохо разбираюсь в технике. Справлюсь?', a: 'Да. Каждая функция ведёт по шагам: загрузите фото или ответьте на пару вопросов, нажмите жёлтую кнопку. А если что-то непонятно, отвечает живой человек.' },
   { q: 'Работает ли на телефоне?', a: 'Да, всё работает в обычном браузере на телефоне. Ничего устанавливать не нужно. Есть и бот в Telegram.' },
-  { q: 'Как быстро будет результат?', a: 'Фото обычно 1–2 минуты, оценка цены и презентация до 10 минут. Страницу можно закрыть: готовое придёт в Telegram и сохранится в «Мои работы».' },
+  { q: 'Где искать готовое?', a: 'Всё готовое сохраняется в «Мои работы». Если работа сделана для объекта, она есть и в разделе «Мои объекты» на главной.' },
   { q: 'Можно ли отменить автоплатёж?', a: 'Да, в любой момент в разделе «Кабинет». Оплаченный период доработает до конца.' }
 ]
 

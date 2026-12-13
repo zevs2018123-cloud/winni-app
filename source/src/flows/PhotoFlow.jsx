@@ -48,14 +48,14 @@ export default function PhotoFlow({ query }) {
         setResults(res)
         for (const [k, r] of res.entries()) {
           const thumb = r.sample ? './img/after.webp' : await thumbOf(r.after)
-          dispatch({ type: 'addWork', work: { id: uid(), type: 'photo', title: res.length > 1 ? `Фото квартиры ${k + 1}` : 'Фото квартиры', date: Date.now(), thumb, data: r.sample ? { before: r.before, after: r.after } : { before: await thumbOf(r.before, 900), after: await thumbOf(r.after, 900) } } })
+          dispatch({ type: 'addWork', work: { id: uid(), type: 'photo', title: res.length > 1 ? `Улучшение фото ${k + 1}` : 'Улучшение фото', date: Date.now(), thumb, data: r.sample ? { before: r.before, after: r.after } : { before: await thumbOf(r.before, 900), after: await thumbOf(r.after, 900) } } })
         }
       })
   }
 
   if (step === 'upload') return (
     <div>
-      <FlowTop step={1} total={2} title="Загрузите фото квартиры" sub="Можно одно или сразу несколько. Обычные фото с телефона подходят." lesson="photo" />
+      <FlowTop step={1} total={2} title="Улучшение фото" sub="Загрузите фото объекта. Можно одно или сразу несколько, обычные фото с телефона подходят." />
       <div className="stack-l">
         <PhotoPicker files={files} setFiles={setFiles} max={10} sample={() => setFiles([SAMPLE])} />
         {files.length === 0 && (
@@ -78,7 +78,7 @@ export default function PhotoFlow({ query }) {
 
   if (step === 'choose') return (
     <div>
-      <FlowTop step={2} total={2} onBack={() => setStep('upload')} title="Что сделать с фото?" lesson="photo" />
+      <FlowTop step={2} total={2} onBack={() => setStep('upload')} title="Что сделать с фото?" />
       <div className="stack-l">
         <div className="row" style={{ gap: '.5rem', overflowX: 'auto', paddingBottom: 4 }}>
           {files.map((f, i) => <img key={f.id} src={f.url} alt={'Фото ' + (i + 1)} style={{ width: '5.4rem', height: '4rem', objectFit: 'cover', borderRadius: 12, flex: 'none' }} />)}
@@ -152,8 +152,8 @@ export default function PhotoFlow({ query }) {
         </div>
         <section className="card stack-s">
           <b className="big">Что дальше с этими фото?</b>
-          <a className="list-row" style={{ borderRadius: 14, background: 'var(--bg)', borderTop: 0 }} href="#/pres?own=1"><span className="grow"><b>Сделать презентацию</b></span><Icon name="right" /></a>
-          <a className="list-row" style={{ borderRadius: 14, background: 'var(--bg)', borderTop: 0 }} href="#/stories"><span className="grow"><b>Сделать картинки для сторис</b></span><Icon name="right" /></a>
+          <a className="list-row" style={{ borderRadius: 14, background: 'var(--bg)', borderTop: 0 }} href="#/pres?own=1"><span className="grow"><b>Сделать презентацию объекта</b></span><Icon name="right" /></a>
+          <a className="list-row" style={{ borderRadius: 14, background: 'var(--bg)', borderTop: 0 }} href="#/stories"><span className="grow"><b>Сделать сторис объекта</b></span><Icon name="right" /></a>
           <a className="list-row" style={{ borderRadius: 14, background: 'var(--bg)', borderTop: 0 }} href="#/photo" onClick={() => { setFiles([]); setStep('upload') }}><span className="grow"><b>Улучшить другие фото</b></span><Icon name="right" /></a>
         </section>
         {!rated ? (

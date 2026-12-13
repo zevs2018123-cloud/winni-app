@@ -148,7 +148,7 @@ export default function MyObjects() {
           {objects.map((o) => <ObjectCard key={o.id} o={o} open={openId === o.id} onToggle={() => setOpenId(openId === o.id ? null : o.id)} />)}
         </div>
       )}
-      {loose > 0 && <a className="vd-link ob-loose" href="#/works">Работы без объекта: {loose}<Icon name="right" size={16} /></a>}
+      {loose > 0 && <a className="vd-link ob-loose" href="#/works?obj=none">Работы без объекта: {loose}<Icon name="right" size={16} /></a>}
       {adding && <AddObject onClose={closeAdd} />}
     </section>
   )

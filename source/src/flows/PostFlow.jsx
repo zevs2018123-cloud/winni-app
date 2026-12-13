@@ -27,7 +27,7 @@ export default function PostFlow({ query }) {
     setErr(''); spend(q)
     const t = makePost(topic, who, v)
     setText(t); setPhase('work')
-    dispatch({ type: 'addWork', work: { id: uid(), type: 'post', title: 'Пост: ' + topic.trim().slice(0, 40), date: Date.now(), data: { text: t } } })
+    dispatch({ type: 'addWork', work: { id: uid(), type: 'post', title: 'Пост для соцсетей: ' + topic.trim().slice(0, 40), date: Date.now(), data: { text: t } } })
   }
 
   if (phase === 'work') return <Processing title="Пишем пост" ms={900} steps={['Разбираем тему', 'Подбираем живые примеры', 'Пишем простым языком']} note={false} onDone={() => setPhase('result')} />
@@ -40,7 +40,7 @@ export default function PostFlow({ query }) {
         <textarea className="textarea" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: '22rem', fontSize: '1.08rem' }} aria-label="Текст поста" />
         <button className="btn btn-gold btn-xl" onClick={() => copyText(text, toast)}><Icon name="copy" />Скопировать текст</button>
         <button className="btn btn-line" onClick={() => shareOrCopy({ title: 'Пост', text }, toast)}><Icon name="share" />Поделиться</button>
-        {topic && <button className="btn btn-soft" onClick={() => { const v = variant + 1; setVariant(v); run(v) }}><Icon name="refresh" />Другой вариант · 3 токена</button>}
+        {topic && <button className="btn btn-soft" onClick={() => { const v = variant + 1; setVariant(v); run(v) }}><Icon name="refresh" />{state.plan.id === 'none' ? 'Другой вариант' : 'Другой вариант · 3 токена'}</button>}
         <DemoNote>Демо-версия: текст собран по шаблону. В рабочей версии пост пишет AI WINNI по вашей теме и свежим новостям рынка.</DemoNote>
         <button className="btn btn-ghost" onClick={() => { setTopic(''); setPhase('form') }}>Написать новый пост</button>
       </div>
@@ -49,7 +49,7 @@ export default function PostFlow({ query }) {
 
   return (
     <div>
-      <FlowTop back="/home" title="Написать пост" sub="Назовите тему, остальное WINNI напишет сам." lesson="post" />
+      <FlowTop back="/services" title="Пост для соцсетей" sub="Напишите тему или скажите её голосом. Текст напишет WINNI." />
       <div className="stack-l">
         <div className="field">
           <label htmlFor="tp">О чём пост?</label>
