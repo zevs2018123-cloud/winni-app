@@ -249,9 +249,12 @@
 
 /* ---------- Новая главная кабинета (язык лендинга) ---------- */
 .ap-home { padding-bottom: 2rem; }
-.ap-hero { padding-top: 9.5rem; }
+.ap-zone { padding: 2rem 0 .5rem; background: radial-gradient(60% 80% at 90% -10%, rgba(226, 191, 120, .07), transparent 70%); }
+.ap-hero { padding-top: 0; padding-bottom: 1.4rem; display: grid; gap: .8rem; justify-items: start; }
 .ap-kicker { color: var(--gold-ink); font-weight: 600; font-size: 1.05rem; }
-.ap-h1 { max-width: 13ch; }
+.ap-home .ap-h1 { max-width: none; font-size: clamp(2rem, 4.2vw, 2.9rem); line-height: 1.1; }
+.ap-home .vd-lead { max-width: 62ch; margin: 0; }
+.ap-still { animation: none !important; }
 .ap-cta-row { flex-direction: row; flex-wrap: wrap; }
 .ap-free { margin-left: .1rem; padding: .1rem .45rem; border-radius: 99px; background: var(--green-bg); color: var(--green-ink); font-size: .74rem; font-weight: 600; }
 .ap-left { margin: 0; color: var(--green-ink); font-weight: 600; font-size: .95rem; }
@@ -366,7 +369,7 @@
 .ap-work b { font-weight: 600; font-size: .98rem; line-height: 1.3; }
 .ap-work > span:last-child { color: var(--muted); font-size: .9rem; }
 .ap-end { height: 3rem; }
-@media (min-width: 960px) { .ap-hero { padding-top: 3.6rem; min-height: 24rem; } }
+@media (min-width: 960px) { .ap-zone { padding-top: 2.8rem; } }
 
 /* на телефоне сначала пример и результат, потом список того, что получите */
 @media (max-width: 959px) { .ap-home .vd-out > .ap-stage { order: -1; } }
@@ -374,3 +377,62 @@
 .ap-home .vd-video { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 960px) { .ap-home .vd-video { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
 .ap-home .vd-video > * { min-width: 0; }
+
+/* все функции: простые карточки */
+.ap-fns { display: grid; gap: .8rem; margin-top: 1.4rem; }
+@media (min-width: 640px) { .ap-fns { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .ap-fns { grid-template-columns: repeat(4, 1fr); } }
+.ap-fn { position: relative; display: grid; gap: .6rem; align-content: start; padding: 1.1rem; min-height: 9.5rem; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; }
+.ap-fn:hover, .ap-fn:focus-visible { border-color: var(--gold-ring); }
+.ap-fn .ap-badge { position: absolute; right: .8rem; top: .9rem; }
+
+/* мои объекты */
+.ob-lead { margin: .5rem 0 1.2rem; color: var(--soft); max-width: 70ch; line-height: 1.5; }
+.ob-empty { display: grid; gap: 1rem; justify-items: start; padding: 1.4rem; border-radius: 18px; border: 1px dashed var(--line-2); background: rgba(255, 255, 255, .02); }
+.ob-empty b { font: 600 1.15rem var(--font-h); }
+.ob-empty p { margin: .3rem 0 0; color: var(--soft); line-height: 1.5; max-width: 60ch; }
+@media (min-width: 900px) { .ob-empty { grid-template-columns: auto 1fr auto; align-items: center; } }
+.ob-ico { flex: none; width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 12px; background: var(--cream-2); color: var(--gold); }
+.ob-ico.big { width: 3.6rem; height: 3.6rem; border-radius: 14px; }
+.ob-cards { display: grid; gap: .8rem; }
+.ob-card { border-radius: 18px; border: 1px solid var(--line); background: var(--card); overflow: hidden; }
+.ob-card.open { border-color: var(--gold-ring); }
+.ob-head { width: 100%; display: flex; align-items: center; gap: .9rem; padding: 1rem 1.1rem; min-height: 4.6rem; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ob-t { flex: 1; min-width: 0; display: grid; gap: .15rem; }
+.ob-t b { font: 600 1.12rem var(--font-h); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ob-t em { font-style: normal; color: var(--muted); font-size: .95rem; }
+.ob-count { flex: none; color: var(--soft); font-size: .95rem; white-space: nowrap; }
+.ob-count b { color: var(--gold-ink); font-size: 1.05rem; }
+.ob-chev { flex: none; color: var(--muted); }
+.ob-list { list-style: none; margin: 0; padding: 0 1.1rem 1.1rem; display: grid; gap: .5rem; }
+@media (min-width: 900px) { .ob-list { grid-template-columns: 1fr 1fr; column-gap: 1rem; } }
+.ob-list li { display: flex; align-items: center; gap: .8rem; padding: .7rem .8rem; min-height: 4rem; border-radius: 12px; background: rgba(255, 255, 255, .025); border: 1px solid var(--line); }
+.ob-list li.ready { background: rgba(91, 196, 137, .06); border-color: rgba(91, 196, 137, .25); }
+.ob-it-ico { flex: none; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 10px; background: var(--cream-2); color: var(--gold); }
+.ob-it-t { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.ob-it-t b { font-weight: 600; }
+.ob-it-t em { font-style: normal; color: var(--muted); font-size: .9rem; }
+.ob-list li.ready .ob-it-t em { color: var(--green-ink); font-weight: 600; }
+.ob-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 6.4rem; min-height: 2.8rem; padding: .4rem .9rem; border-radius: 10px; font: 700 .95rem var(--font); cursor: pointer; text-decoration: none; border: 1px solid transparent; }
+.ob-make { background: var(--gold-grad); color: var(--on-gold); }
+.ob-open { border-color: var(--line-2); color: var(--text); background: transparent; }
+.ob-open:hover { border-color: var(--gold-ring); }
+.ob-lock { border-color: var(--line-2); color: var(--muted); background: transparent; }
+.ob-loose { margin-top: 1rem; }
+.ob-field { display: grid; gap: .4rem; }
+.ob-field span { color: var(--soft); font-weight: 600; }
+.ob-two { display: grid; gap: .8rem; }
+@media (min-width: 560px) { .ob-two { grid-template-columns: 1fr 1fr; } }
+#objects { scroll-margin-top: 5rem; }
+.ob-count-m { display: none; color: var(--gold-ink); font-weight: 600; font-size: .92rem; }
+@media (max-width: 520px) { .ob-count { display: none; } .ob-count-m { display: block; } }
+.ap-benchwrap { padding-top: 0 !important; }
+.ob-card, .ob-list li, .ob-it-t { min-width: 0; }
+.ob-it-t b { overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 520px) {
+  .ob-head { padding: .9rem; gap: .7rem; }
+  .ob-list { padding: 0 .7rem .8rem; }
+  .ob-list li { gap: .6rem; padding: .6rem; }
+  .ob-it-ico { width: 2.1rem; height: 2.1rem; }
+  .ob-btn { min-width: 0; padding: .4rem .75rem; font-size: .92rem; }
+}

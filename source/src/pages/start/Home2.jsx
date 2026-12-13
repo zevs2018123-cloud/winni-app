@@ -1,13 +1,12 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore, uid, go } from '../../store.jsx'
 import { Icon, BeforeAfter, Cycler, DemoNote } from '../../ui.jsx'
 import { LESSONS, HERO_VIDEO } from '../../data.js'
 import { enhance, thumbOf } from '../../lib.js'
-import HeroCity from '../landing/HeroCity.jsx'
 import { FnIcon } from '../landing/fnIcons.jsx'
 import { ReportVis, DescVis, PresVis, PostVis, useLessonModal } from '../landing/common.jsx'
-import { PriceMotion, DescMotion, PhotoMotion, PresMotion, PostMotion } from '../landing/motion.jsx'
 import { greet, SAMPLES, ReportCard, TrialModal } from './kit.jsx'
+import MyObjects, { ensureObject } from './Objects.jsx'
 
 // Главная кабинета в языке лендинга. Первый экран тот же: район на фоне и строка задач.
 // Новый пользователь делает первую работу прямо в строке задач, ниже путь до подписки за 1 ₽.
@@ -99,12 +98,13 @@ function Bench({ onLesson }) {
     if (!active && state.gifts.price < 1) { scrollToId('gift'); return }
     const job = { kind: 'price', phase: 'work', addr, t0: Date.now() }
     setRun(job)
+    const objectId = ensureObject(state, dispatch, addr)
     setTimeout(() => {
       setRun((cur) => (cur && cur.t0 === job.t0 ? { ...job, phase: 'done' } : cur))
       dispatch({ type: 'onb', value: { price: true } })
       if (!active) dispatch({ type: 'spend', tokens: 0, gift: 'price', giftCount: 1 })
       else dispatch({ type: 'spend', tokens: 16 })
-      dispatch({ type: 'addWork', work: { id: uid(), type: 'price', title: 'Конкурентный анализ, ' + addr.split(',').slice(0, 2).join(','), date: Date.now(), data: { city: 'Москва', address: addr, area: 54, floor: 7, price: 14300000 } } })
+      dispatch({ type: 'addWork', work: { id: uid(), type: 'price', objectId, title: 'Конкурентный анализ, ' + addr.split(',').slice(0, 2).join(','), date: Date.now(), data: { city: 'Москва', address: addr, area: 54, floor: 7, price: 14300000 } } })
     }, 3800)
   }
   const submit = (e) => {
@@ -181,9 +181,9 @@ function Stage({ a, run, own, sample, locked, onSample, onOwn, onPick, onAgain }
         <div className={'ap-photo' + (working ? ' working' : '')}>
           <img src={img} alt={own ? 'Ваше фото' : 'Пример: ' + sample.title} />
           {!working && <span className="ap-tag">{own ? 'Ваше фото' : 'Пример · ' + sample.title}</span>}
-          {working && <><i className="ap-scan" /><span className="ap-cycle"><span className="ap-spin" /><Cycler items={PHOTO_STEPS} ms={1300} /></span></>}
+          {working && <span className="ap-cycle"><span className="ap-spin" /><Cycler items={PHOTO_STEPS} ms={1300} /></span>}
           {!working && (
-            <button type="button" className="vd-btn vd-btn-gold vd-btn-xl ap-float" onClick={own ? onOwn : onSample}>
+            <button type="button" className="vd-btn vd-btn-gold vd-btn-xl ap-float ap-still" onClick={own ? onOwn : onSample}>
               <FnIcon to="/photo" size={20} />{own ? 'Улучшить моё фото' : 'Улучшить этот пример'}
             </button>
           )}
@@ -279,39 +279,32 @@ function Gift() {
   )
 }
 
-// ---------- Функции с мини-анимациями ----------
+// ---------- Функции: простые карточки ----------
 const TILES = [
-  { id: 'photo', to: '/photo', title: 'Улучшение фото объекта', text: 'Свет, водяные знаки, небо', free: 'photo' },
-  { id: 'price', to: '/price', title: 'Конкурентный анализ', text: 'Похожие квартиры рядом, PDF и Excel', free: 'price', M: PriceMotion },
-  { id: 'desc', to: '/house', title: 'Описание объекта', text: 'Дом и окружение по адресу', M: DescMotion },
-  { id: 'pres', to: '/pres', title: 'Презентация объекта', text: 'PDF по ссылке на ЦИАН или Авито', M: PresMotion },
-  { id: 'post', to: '/post', title: 'Пост для соцсетей', text: 'Из голосового сообщения или идеи', M: PostMotion },
-  { id: 'portraits', to: '/portraits', title: 'Личная AI-фотосессия', text: 'Деловые портреты из обычных фото', M: PhotoMotion }
+  { to: '/photo', title: 'Улучшение фото', text: 'Свет, водяные знаки, пасмурное небо', free: 'photo' },
+  { to: '/price', title: 'Конкурентный анализ', text: 'Похожие квартиры рядом, PDF и Excel', free: 'price' },
+  { to: '/house', title: 'Описание объекта', text: 'Дом и окружение по адресу' },
+  { to: '/pres', title: 'Презентация объекта', text: 'PDF по ссылке на ЦИАН или Авито' },
+  { to: '/post', title: 'Пост для соцсетей', text: 'Из голосового сообщения или идеи' },
+  { to: '/stories', title: 'Сторис объекта', text: 'Из описания и фото объекта' },
+  { to: '/portraits', title: 'Личная AI-фотосессия', text: 'Деловые портреты из обычных фото' },
+  { to: '/video', title: 'Видео-сторис', text: 'Ваш шаблон, фон и музыка' }
 ]
 
 function Tiles() {
   const { state } = useStore()
-  const [hover, setHover] = useState(null)
-  const touch = typeof window !== 'undefined' && window.matchMedia?.('(hover: none)').matches
   const active = state.plan.id !== 'none'
   return (
     <section className="vd-wrap vd-sec">
-      <div className="ap-sec-head"><h2 className="vd-h2">Все функции WINNI</h2><a className="vd-link" href="#/services">Ещё функции<Icon name="right" size={16} /></a></div>
-      <div className="ap-tiles">
+      <div className="ap-sec-head"><h2 className="vd-h2">Все функции</h2><a className="vd-link" href="#/services">Открыть список<Icon name="right" size={16} /></a></div>
+      <div className="ap-fns">
         {TILES.map((f) => {
-          const M = f.M
           const left = f.free ? state.gifts[f.free] : 0
           return (
-            <a key={f.id} className="ap-tile" href={'#' + f.to} onMouseEnter={() => setHover(f.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(f.id)} onBlur={() => setHover(null)}>
-              <span className="vd-row-vis ap-tile-vis">
-                {M ? <M play={touch || hover === f.id} /> : <span className="ap-ba"><img src={SAMPLES[0].before} alt="" /><img className="a" src={SAMPLES[0].after} alt="" /><em>ДО</em><em className="r">ПОСЛЕ</em></span>}
-                {!active && (f.free ? (left > 0 ? <span className="ap-badge free">Бесплатно: {left}</span> : <span className="ap-badge">По подписке</span>) : <span className="ap-badge"><Icon name="lock" size={12} />По подписке</span>)}
-              </span>
-              <span className="ap-tile-body">
-                <span className="ap-tile-ico"><FnIcon to={f.to} size={22} /></span>
-                <span className="ap-tile-t"><b>{f.title}</b><em>{f.text}</em></span>
-                <Icon name="right" size={18} className="ap-tile-go" />
-              </span>
+            <a key={f.to} className="ap-fn" href={'#' + f.to}>
+              <span className="ap-tile-ico"><FnIcon to={f.to} size={24} /></span>
+              <span className="ap-tile-t"><b>{f.title}</b><em>{f.text}</em></span>
+              {!active && (f.free && left > 0 ? <span className="ap-badge free">Бесплатно</span> : <span className="ap-badge"><Icon name="lock" size={12} />По подписке</span>)}
             </a>
           )
         })}
@@ -338,29 +331,11 @@ function Lessons({ onLesson }) {
   )
 }
 
-function Works() {
-  const { state } = useStore()
-  if (!state.works.length) return null
-  return (
-    <section className="vd-wrap vd-sec">
-      <div className="ap-sec-head"><h2 className="vd-h2">Мои работы</h2><a className="vd-link" href="#/works">Все работы<Icon name="right" size={16} /></a></div>
-      <div className="ap-works">
-        {state.works.slice(0, 4).map((w) => (
-          <a key={w.id} className="ap-work" href={'#/' + (w.type === 'price' ? 'price' : w.type) + '?work=' + w.id}>
-            <span className="ap-work-img">{w.thumb ? <img src={w.thumb} alt="" /> : <span className="ap-work-doc"><FnIcon to={'/' + w.type} size={26} /><i /><i /><i /></span>}</span>
-            <b>{w.title}</b><span>{new Date(w.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</span>
-          </a>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 export default function Home2({ query }) {
-  const { state } = useStore()
+  const { state, dispatch } = useStore()
   const o = state.onb || {}
-  const heroRef = useRef(null)
   const [openLesson, lessonModal] = useLessonModal()
+  useEffect(() => { if (state.activeObject) dispatch({ type: 'activeObject', id: null }) }, []) // на главной работа не привязывается к объекту сама
   const active = state.plan.id !== 'none'
   const first = !!(o.photo || o.price)
   useEffect(() => { if (query?.to) setTimeout(() => scrollToId(query.to), 250) }, [query?.to])
@@ -370,28 +345,23 @@ export default function Home2({ query }) {
     : first
       ? ['Следующий шаг: месяц за 1 ₽', 'Посмотрите видео о WINNI, и первый месяц тарифа Стандарт будет стоить 1 ₽. Все функции и 250 токенов.']
       : ['Сделайте первую работу', 'Улучшение фото и конкурентный анализ бесплатны, по 3 раза. Выберите задачу ниже и попробуйте прямо здесь.']
-  const words = h1.split(' ')
   return (
     <div className="vd ap-home">
-      <div className="vd-first">
-        <HeroCity keepRef={heroRef} />
-        <div className="vd-veil" aria-hidden="true" />
-        <section className="vd-hero ap-hero">
-          <div className="vd-hero-txt" ref={heroRef}>
-            <span className="ap-kicker">{greet()}!</span>
-            <h1 className="vd-h1 ap-h1" key={h1}>{words.map((w, i) => <Fragment key={i}>{i > 0 && ' '}<span className="vd-w"><span style={{ animationDelay: i * 0.08 + 's' }}>{w}</span></span></Fragment>)}</h1>
-            <p className="vd-lead">{lead}</p>
-            {!active && first && <div className="vd-cta ap-cta-row"><button className="vd-btn vd-btn-gold vd-btn-xl" onClick={() => scrollToId('gift')}><Icon name="play" size={16} />Смотреть видео о WINNI</button></div>}
-          </div>
+      <div className="ap-zone">
+        <section className="vd-wrap ap-hero">
+          <span className="ap-kicker">{greet()}!</span>
+          <h1 className="vd-h1 ap-h1">{h1}</h1>
+          <p className="vd-lead">{lead}</p>
+          {!active && first && <div className="vd-cta ap-cta-row"><button className="vd-btn vd-btn-gold vd-btn-xl" onClick={() => scrollToId('gift')}><Icon name="play" size={16} />Смотреть видео о WINNI</button></div>}
         </section>
-        <section className="vd-stage" id="bench" aria-label="Строка задач">
+        <section className="vd-stage ap-benchwrap" id="bench" aria-label="Строка задач">
           <Bench onLesson={openLesson} />
         </section>
       </div>
       {!active && <Rail />}
       {!active && <Gift />}
+      <MyObjects />
       <Tiles />
-      <Works />
       <Lessons onLesson={openLesson} />
       <div className="ap-end" />
       {lessonModal}

@@ -20,6 +20,8 @@ const initial = {
   hints: {},
   contacts: { name: '', phone: '' },
   startPick: 'new', // вариант стартовой страницы (демо)
+  objects: [], // мои объекты: адрес, площадь, комнаты; работы привязываются через objectId
+  activeObject: null, // объект, из карточки которого человек пошёл делать работу
   onb: {}
 }
 
@@ -27,7 +29,7 @@ const initial = {
 const ONB0 = { task: null, photo: false, price: false, video: false, trial: 'locked', seen: false, chat: null }
 export const freshUser = (s, user) => ({
   ...s, user: user || s.user, plan: { id: 'none', until: null, autopay: false }, tokens: 0, gifts: { photo: 3, price: 3 },
-  works: [], watched: {}, hints: {}, tour: 'new', onb: { ...ONB0, k: Date.now() }
+  works: [], objects: [], activeObject: null, watched: {}, hints: {}, tour: 'new', onb: { ...ONB0, k: Date.now() }
 })
 
 function load() {
@@ -52,7 +54,14 @@ function reducer(s, a) {
     case 'refund': return { ...s, tokens: s.tokens + a.tokens }
     case 'addTokens': return { ...s, tokens: s.tokens + a.tokens }
     case 'plan': return { ...s, plan: { ...s.plan, ...a.plan }, tokens: a.tokens != null ? a.tokens : s.tokens }
-    case 'addWork': return { ...s, works: [a.work, ...s.works].slice(0, 40) }
+    case 'addWork': {
+      const objectId = a.work.objectId || s.activeObject || undefined
+      return { ...s, works: [{ ...a.work, objectId }, ...s.works].slice(0, 40) }
+    }
+    case 'addObject': return { ...s, objects: [a.obj, ...(s.objects || [])] }
+    case 'delObject': return { ...s, objects: (s.objects || []).filter((o) => o.id !== a.id), works: s.works.map((w) => (w.objectId === a.id ? { ...w, objectId: undefined } : w)) }
+    case 'updObject': return { ...s, objects: (s.objects || []).map((o) => (o.id === a.id ? { ...o, ...a.value } : o)) }
+    case 'activeObject': return { ...s, activeObject: a.id || null }
     case 'delWork': return { ...s, works: s.works.filter((w) => w.id !== a.id) }
     case 'tour': return { ...s, tour: a.value }
     case 'scale': return { ...s, scale: a.value }

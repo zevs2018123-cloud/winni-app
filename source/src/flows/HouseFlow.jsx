@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { useStore, quote, useSpend, uid } from '../store.jsx'
 import { Icon, FlowTop, CostLine, NoTokens, Processing, DemoNote, Done, useToast, copyText } from '../ui.jsx'
 import { houseText, downloadBlob } from '../lib.js'
+import { ensureObject } from '../pages/start/Objects.jsx'
 
 export default function HouseFlow({ query }) {
   const { state, dispatch } = useStore()
   const spend = useSpend()
   const toast = useToast()
-  const [addr, setAddr] = useState('')
+  const [addr, setAddr] = useState(() => (state.objects || []).find((o) => o.id === state.activeObject)?.address || '')
   const [phase, setPhase] = useState('form')
   const [text, setText] = useState('')
   const [err, setErr] = useState('')
@@ -19,7 +20,7 @@ export default function HouseFlow({ query }) {
     if (!q.enough) { setNoTokens(q.tokens); return }
     setErr(''); spend(q)
     const t = houseText(addr.trim()); setText(t); setPhase('work')
-    dispatch({ type: 'addWork', work: { id: uid(), type: 'house', title: 'Описание: ' + addr.trim(), date: Date.now(), data: { text: t } } })
+    dispatch({ type: 'addWork', work: { id: uid(), type: 'house', objectId: state.activeObject || ensureObject(state, dispatch, addr.trim()), title: 'Описание объекта: ' + addr.trim(), date: Date.now(), data: { text: t } } })
   }
   const word = () => {
     const html = `<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:14pt">${text.split('\n').map((l) => `<p>${l.replace(/</g, '&lt;')}</p>`).join('')}</body></html>`

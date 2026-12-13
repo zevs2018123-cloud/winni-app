@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useStore, quote, useSpend, uid, fmt, mln, rub, plural } from '../store.jsx'
 import { Icon, FlowTop, CostLine, NoTokens, Processing, DemoNote, useToast, copyText, shareOrCopy } from '../ui.jsx'
 import { analyze, csvOf, downloadBlob } from '../lib.js'
+import { ensureObject } from '../pages/start/Objects.jsx'
 
 const num = (s) => Number(String(s).replace(/\s/g, '').replace(',', '.'))
 const range = ([a, b]) => `${(a / 1e6).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}–${(b / 1e6).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млн ₽`
@@ -11,7 +12,8 @@ export default function PriceFlow({ query }) {
   const spend = useSpend()
   const toast = useToast()
   const [step, setStep] = useState(0)
-  const [f, setF] = useState({ address: '', area: '', floor: 5, price: '' })
+  const ao = (state.objects || []).find((o) => o.id === state.activeObject)
+  const [f, setF] = useState({ address: ao?.address || '', area: ao?.area ? String(ao.area) : '', floor: 5, price: '' })
   const [err, setErr] = useState('')
   const [phase, setPhase] = useState('form')
   const [obj, setObj] = useState(null)
@@ -47,7 +49,7 @@ export default function PriceFlow({ query }) {
     spend(q)
     const o = { address: f.address.trim(), area: num(f.area), floor: f.floor, price: p || null }
     setObj(o); setPhase('work')
-    dispatch({ type: 'addWork', work: { id: uid(), type: 'price', title: 'Оценка цены, ' + o.address.split(',').slice(1).join(',').trim(), date: Date.now(), data: o } })
+    dispatch({ type: 'addWork', work: { id: uid(), type: 'price', objectId: state.activeObject || ensureObject(state, dispatch, o.address + (o.area ? ', ' + o.area + ' м²' : '')), title: 'Конкурентный анализ, ' + o.address.split(',').slice(1).join(',').trim(), date: Date.now(), data: o } })
   }
 
   if (phase === 'work') return <Processing title="Сравниваем с соседями" sub="Можно закрыть страницу." ms={1100} steps={['Ищем дом по адресу', 'Собираем похожие квартиры рядом', 'Считаем цены за метр', 'Готовим отчёт для собственника']} onDone={() => setPhase('result')} />

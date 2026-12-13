@@ -3,14 +3,14 @@ import { useStore } from '../store.jsx'
 import { Icon, Modal, useToast } from '../ui.jsx'
 
 const TYPES = {
-  photo: { label: 'Фото', icon: 'camera', route: '/photo' },
-  price: { label: 'Оценка цены', icon: 'chart', route: '/price' },
-  pres: { label: 'Презентация', icon: 'slides', route: '/pres' },
-  post: { label: 'Пост', icon: 'pen', route: '/post' },
-  house: { label: 'Описание дома', icon: 'home2', route: '/house' },
-  stories: { label: 'Сторис', icon: 'phone', route: '/stories' },
+  photo: { label: 'Улучшение фото', icon: 'camera', route: '/photo' },
+  price: { label: 'Конкурентный анализ', icon: 'chart', route: '/price' },
+  pres: { label: 'Презентация объекта', icon: 'slides', route: '/pres' },
+  post: { label: 'Пост для соцсетей', icon: 'pen', route: '/post' },
+  house: { label: 'Описание объекта', icon: 'home2', route: '/house' },
+  stories: { label: 'Сторис объекта', icon: 'phone', route: '/stories' },
   ad: { label: 'Рекламная картинка', icon: 'image', route: '/ad' },
-  video: { label: 'Видео', icon: 'film', route: '/video' },
+  video: { label: 'Видео-сторис', icon: 'film', route: '/video' },
   portraits: { label: 'Деловые фото', icon: 'user', route: '/portraits' }
 }
 
